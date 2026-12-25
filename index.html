@@ -467,7 +467,7 @@ html.touch.playing #joy,html.touch.playing #act{opacity:1;pointer-events:auto}
     <h1 id="gameTitle">История любви</h1>
     <p class="sub">Побег из замка · 3D</p>
     <p class="keys keys-desk">WASD или стрелки — идти<br>Мышь (перетаскивание) — камера<br>Колесо — приблизить и отдалить<br>E или пробел — взаимодействовать</p>
-    <p class="keys keys-touch">Джойстик слева — идти<br>Свайп по экрану — камера<br>Двумя пальцами — приблизить<br>Кнопка E справа — действие и диалог</p>
+    <p class="keys keys-touch">Джойстик слева — идти<br>Свайп по экрану — камера<br>Двумя пальцами — приблизить<br>Кнопка E справа — действие<br>Тап по экрану — продолжать диалог</p>
     <button class="btn primary" id="startBtn">Начать ✨</button>
   </div>
 </section>
@@ -2494,7 +2494,7 @@ function typeTo(el, text, done) {
 }
 
 function say(lines, cb) {
-  $('prompt').textContent = '[E] Далее';
+  $('prompt').textContent = IS_TOUCH ? 'ДАЛЕЕ ▼' : '[E] Далее';
   $('prompt').hidden = false;
   talkQ = lines.slice();
   talkCb = cb || null;
@@ -2510,6 +2510,8 @@ function nextLine() {
     const cb = talkCb;
     talkCb = null;
     if (cb) cb();
+    if (inGame && !talkActive) updatePrompt();
+    syncControls();
     return;
   }
   const line = talkQ.shift();
@@ -2656,7 +2658,7 @@ function closeLockpick(opened) {
   lockActive = false; lpDown = false;
   $('lockpick').hidden = true;
   keys.clear();
-  if (!opened) { inGame = true; lastGoal = ''; }
+  if (!opened) { inGame = true; lastGoal = ''; updatePrompt(); syncControls(); }
 }
 function lpNextUnset() {
   for (let i = 1; i <= LP.n; i++) {
@@ -2893,6 +2895,7 @@ function closeHack(opened) {
   $('hack').hidden = true;
   keys.clear();
   if (!opened) { inGame = true; lastGoal = ''; }
+  if (inGame) { updatePrompt(); syncControls(); }
 }
 function hackSuccess() {
   if (hackDone) return;
@@ -2916,6 +2919,7 @@ function finishHack() {
   hackActive = false; hackWinAt = 0; hackDone = false;
   $('hack').hidden = true;
   F.cyber = true;
+  compI.label = 'Осмотреть компьютер';
   showCrtLove();
   keys.clear();
   openCyberDoor(false);
@@ -3047,6 +3051,7 @@ const ptrs = new Map();
 let pinchD = 0;
 canvas.addEventListener('pointerdown', e => {
   e.preventDefault();
+  if (talkActive) { advanceTalk(); return; }
   ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
   try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
   if (ptrs.size === 1) { drag = { id: e.pointerId, x: e.clientX, y: e.clientY }; pinchD = 0; }
@@ -3336,6 +3341,10 @@ function updatePrompt() {
   $('prompt').hidden = !it;
   if (it) $('prompt').textContent = `[E] ${it.label}`;
 }
+function syncControls() {
+  const playingNow = inGame && !talkActive && $('pic').hidden;
+  if (playingNow !== lastTalking) { lastTalking = playingNow; document.documentElement.classList.toggle('playing', playingNow); }
+}
 
 function camBlocked(x, z) {
   return solids.some(s => s.m && s.m.geometry && s.m.geometry.parameters.height > WALL_H - 0.5 && x > s.x0 - 0.2 && x < s.x1 + 0.2 && z > s.z0 - 0.2 && z < s.z1 + 0.2);
@@ -3456,8 +3465,7 @@ function update(dt, now) {
     if (P.z < -33) G.cp = { x: 0, z: -34 };
     if (!talkActive) updatePrompt();
   }
-  const playingNow = inGame && !talkActive && $('pic').hidden;
-  if (playingNow !== lastTalking) { lastTalking = playingNow; document.documentElement.classList.toggle('playing', playingNow); }
+  syncControls();
   const loveNow = zoneName() === 'Пруд' || Math.hypot(P.x - lucy.position.x, P.z - lucy.position.z) < 5.2 || Math.hypot(P.x + 4.9, P.z + 7.94) < 4.2;
   if (loveNow !== lastLove) { lastLove = loveNow; $('hud').classList.toggle('love', loveNow); }
   const zt = zoneTitle();
@@ -3792,6 +3800,7 @@ function cheatSkipTalk() {
 }
 function cheatCyber(instant) {
   if (!F.cyber) F.cyber = true;
+  compI.label = 'Осмотреть компьютер';
   if (!cyberDoor.opened) openCyberDoor(instant !== false);
 }
 function cheatOpenHack() {
