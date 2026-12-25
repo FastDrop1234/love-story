@@ -1166,8 +1166,26 @@ function floatItem(o, x, y, z, ph) {
   floaters.push({ o, y, ph });
   return o;
 }
+// убирает объект с глаз, но оставляет его точечные источники света в сцене с нулевой яркостью:
+// число активных огней не меняется, и Three.js не перекомпилирует шейдеры всей сцены
+function retireSpot(o) {
+  const keep = [];
+  o.updateWorldMatrix(true, true);
+  o.traverse(ch => { if (ch.isPointLight) keep.push(ch); });
+  for (const l of keep) {
+    const p = new THREE.Vector3();
+    l.getWorldPosition(p);
+    if (l.parent) l.parent.remove(l);
+    l.position.copy(p);
+    l.intensity = 0;
+    l.visible = true;
+    if (l.userData.glow) l.userData.glow.off = true;
+    scene.add(l);
+  }
+  if (o.parent) o.parent.remove(o);
+}
 function dropItem(o) {
-  scene.remove(o);
+  retireSpot(o);
   const k = floaters.findIndex(f => f.o === o);
   if (k >= 0) floaters.splice(k, 1);
 }
@@ -2529,7 +2547,8 @@ const chestI = addInter(-7.15, 4, 2.6, 'Открыть сундук', () => {
   F.chest = true;
   chestI.label = 'Осмотреть сундук';
   chestG.sp.visible = false;
-  chestG.pl.visible = false;
+  chestG.off = true;
+  chestG.pl.intensity = 0;
   lidTarget = -1.6;
   give('chocolate');
   say([{ t: 'Внутри одна шоколадка. На обёртке: «Для тех, кто не сдаётся».' }, { who: 'K', t: 'Это мне? Ну, или Люси. Ей понравится.' }, { t: 'Шоколадку решили приберечь. Стратегический запас.' }]);
@@ -2566,7 +2585,7 @@ const gateBI = addInter(0, -27, 2.6, 'Осмотреть ворота', () => {
 addInter(-6.5, -41, 2.6, 'Раздвинуть плющ', () => {
   if (F.ivy) return;
   F.ivy = true;
-  scene.remove(ivy);
+  retireSpot(ivy);
   give('blue');
   say([{ who: 'K', t: 'Тут что-то блестит...' }, { t: 'Голубой ключ. Конечно, голубой.' }, { who: 'K', t: 'Люси бы одобрила.' }]);
 }, true);
@@ -2595,14 +2614,15 @@ const pickI = addInter(27.7, -37.6, 2.4, 'Взять отмычку', () => {
   F.pick = true;
   pick3d.visible = false;
   pickGlow.sp.visible = false;
-  pickGlow.pl.visible = false;
+  pickGlow.off = true;
+  pickGlow.pl.intensity = 0;
   give('pick');
   cellI.label = 'Взломать решётку';
   say([{ who: 'K', t: 'Отмычка! Тонкая, гнутая... как раз для такого замка.' }]);
 }, true);
 addInter(0, 13.5, 2.4, 'Взять лампу', () => {
   F.lamp = true;
-  scene.remove(lampObj);
+  retireSpot(lampObj);
   lanternLight.intensity = 55;
   handLamp.visible = true;
   hud();
@@ -3351,6 +3371,7 @@ function update(dt, now) {
     if (inGame && !talkActive && !G.god && G.immune <= 0 && Math.hypot(s.o.position.x - P.x, s.o.position.z - P.z) < 1.1) caught();
   }
   for (const g of glows) {
+    if (g.off) continue;
     const k = 0.75 + 0.25 * Math.sin(t * 2.2 + g.ph);
     g.sp.material.opacity = 0.7 * k;
     g.pl.intensity = g.base * k;
@@ -3740,7 +3761,7 @@ function cheatTeleport(x, z, cpX, cpZ, yaw, rot) {
 }
 function cheatGive(k) {
   if (k === 'lamp') {
-    if (!F.lamp) { F.lamp = true; scene.remove(lampObj); lanternLight.intensity = 55; handLamp.visible = true; }
+    if (!F.lamp) { F.lamp = true; retireSpot(lampObj); lanternLight.intensity = 55; handLamp.visible = true; }
   } else if (k === 'chocolate') {
     give('chocolate');
   } else if (k === 'pharaon') {
@@ -3749,14 +3770,15 @@ function cheatGive(k) {
     const ci = inter.find(i => i.label === 'Взять карту'); if (ci) ci.done = true;
   } else if (k === 'blue') {
     F.ivy = true;
-    scene.remove(ivy);
+    retireSpot(ivy);
     give('blue');
     const ii = inter.find(i => i.label === 'Раздвинуть плющ'); if (ii) ii.done = true;
   } else if (k === 'pick') {
     F.pick = true;
     pick3d.visible = false;
     pickGlow.sp.visible = false;
-    pickGlow.pl.visible = false;
+    pickGlow.off = true;
+    pickGlow.pl.intensity = 0;
     cellI.label = 'Взломать решётку';
     give('pick');
   }
@@ -3886,6 +3908,7 @@ function glowOn(parent, x, y, z, color, size, power) {
   pl.position.set(x, y, z);
   parent.add(pl);
   const gl = { sp, pl, base: power, ph: Math.random() * 6 };
+  pl.userData.glow = gl;
   glows.push(gl);
   return gl;
 }
