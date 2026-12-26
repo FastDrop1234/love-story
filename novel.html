@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Приключение для Люси</title>
+<style>
+:root{--blue:#8ecbf2;--blue-d:#4a92cf;--pink:#ffb3c7;--ink:#2c4863;--muted:#6d849c;--paper:rgba(255,255,255,.88);--shadow:0 10px 30px rgba(74,146,207,.18)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--ink);background:linear-gradient(135deg,#e4f4ff,#fdf0f6,#dcecff,#fff3f8);background-size:300% 300%;animation:bg 18s ease infinite;overflow-x:hidden}
+@keyframes bg{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+button{font:inherit;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+h1{margin:6px 0 4px;font-size:clamp(26px,6.5vw,40px);line-height:1.2;color:var(--blue-d)}
+p{margin:0}
+.ambient{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.ambient span{position:absolute;bottom:-50px;opacity:.5;animation:rise linear infinite}
+@keyframes rise{from{transform:translateY(0) rotate(0)}to{transform:translateY(-115vh) rotate(25deg)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes pop{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
+@keyframes blink{50%{opacity:0}}
+@keyframes bob{50%{transform:translateY(4px)}}
+.screen{display:none;position:relative;z-index:1;width:100%;max-width:760px;min-height:100vh;min-height:100dvh;margin:0 auto;padding:16px;flex-direction:column;align-items:center;justify-content:center}
+.screen.active{display:flex;animation:fadeIn .6s ease}
+#screen-game{justify-content:flex-start;gap:10px;height:100vh;height:100dvh;min-height:0;padding:12px 12px 16px}
+.card{width:100%;padding:28px 22px;text-align:center;background:var(--paper);border-radius:28px;box-shadow:var(--shadow)}
+.big-emoji{display:inline-block;font-size:68px;animation:float 3.2s ease-in-out infinite}
+.subtitle{margin-bottom:14px;color:var(--muted);font-size:18px}
+.lead{margin-bottom:26px;line-height:1.6}
+.row{margin-top:18px}
+.btn{border:0;border-radius:999px;padding:14px 26px;cursor:pointer;color:var(--ink);background:#fff;box-shadow:0 6px 16px rgba(74,146,207,.22);transition:transform .2s,box-shadow .2s}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:scale(.97)}
+.btn.primary{font-weight:700;background:linear-gradient(135deg,var(--blue),#a9dbfb)}
+.btn.big{padding:16px 44px;font-size:19px}
+.btn.ghost{background:transparent;box-shadow:none;border:1.5px solid var(--blue)}
+.btn.small{padding:8px 16px;font-size:14px}
+.hud{width:100%;display:flex;flex-direction:column;gap:8px}
+.segs{display:flex;gap:6px}
+.segs i{flex:1;height:8px;border-radius:99px;background:rgba(74,146,207,.16);transition:background .6s}
+.segs i.on{background:linear-gradient(90deg,var(--blue),var(--pink))}
+.hud-row{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;color:var(--muted)}
+.hud-btns{display:flex;gap:8px}
+.icon-btn{width:38px;height:38px;border:0;border-radius:50%;cursor:pointer;font-size:17px;background:rgba(255,255,255,.92);box-shadow:0 2px 8px rgba(74,146,207,.18);transition:transform .2s}
+.icon-btn:hover{transform:scale(1.08)}
+.inv{display:flex;flex-wrap:wrap;gap:6px}
+.chip{padding:4px 10px;border-radius:999px;font-size:13px;background:rgba(255,255,255,.9);box-shadow:0 2px 8px rgba(74,146,207,.12)}
+.scene{position:relative;flex:1;min-height:120px;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:26px;background:linear-gradient(160deg,#d9efff,#fff0f7);box-shadow:var(--shadow)}
+.art{padding:12px;text-align:center}
+.art .emo{display:block;font-size:clamp(60px,16vh,110px);animation:float 4s ease-in-out infinite}
+.art .room{display:inline-block;margin-top:8px;padding:6px 16px;border-radius:999px;background:rgba(255,255,255,.8);font-weight:700;color:var(--blue-d)}
+.photo{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:14px;background:#fff}
+.photo img{max-width:100%;max-height:100%;border-radius:18px;object-fit:contain;box-shadow:0 8px 24px rgba(0,0,0,.12);animation:pop .6s ease backwards}
+.missing{padding:20px;text-align:center;color:var(--muted)}
+.choices{display:flex;flex-direction:column;gap:10px;max-height:32vh;overflow:auto;padding:2px;animation:fadeIn .4s ease}
+.choice{width:100%;padding:14px 18px;border:0;border-radius:18px;text-align:left;font-size:16px;font-weight:600;color:var(--ink);background:#fff;box-shadow:0 6px 18px rgba(74,146,207,.16);cursor:pointer;transition:transform .2s,background .2s;animation:pop .4s ease backwards}
+.choice:hover{transform:translateX(4px);background:#f2fbff}
+.choice:active{transform:scale(.98)}
+.dialog{position:relative;flex:none;min-height:150px;padding:14px 18px 18px;border-radius:24px;background:var(--paper);box-shadow:var(--shadow);cursor:pointer;user-select:none}
+.speaker{display:inline-block;padding:4px 14px;border-radius:999px;background:var(--blue-d);color:#fff;font-size:14px;font-weight:700}
+.speaker[data-who="L"]{background:#ff8fb0}
+.speaker[data-who="P"]{background:#8fa3b8}
+.speaker[data-who="F"]{background:#a48cf0}
+.text{margin-top:10px;min-height:3.1em;font-size:17px;line-height:1.55;white-space:pre-line}
+.text.typing::after{content:'▍';margin-left:2px;color:var(--blue-d);animation:blink 1s steps(1) infinite}
+.hint{position:absolute;right:18px;bottom:12px;color:var(--blue-d);font-size:18px;animation:bob 1s ease-in-out infinite}
+.ask-q{min-height:2.6em;margin-top:10px;font-size:clamp(26px,7vw,42px);font-weight:800;line-height:1.2;color:var(--blue-d)}
+.ask-btns{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:16px;margin-top:26px;min-height:70px;opacity:0;pointer-events:none;transition:opacity .6s}
+.ask-btns.show{opacity:1;pointer-events:auto}
+.yes{padding:16px 40px;font-size:20px;font-weight:800;color:#fff;background:linear-gradient(135deg,#ff8fb0,#ffb3c7);box-shadow:0 10px 24px rgba(255,143,176,.4);transition:transform .3s}
+.no-slot{width:150px;height:58px;display:flex;align-items:center;justify-content:center}
+.no{padding:14px 22px;white-space:nowrap;border:1.5px solid #bcdcf2;border-radius:999px;background:#fff;color:var(--muted);cursor:pointer;transition:left .25s ease,top .25s ease}
+.no.run{position:fixed;z-index:60;box-shadow:0 8px 20px rgba(74,146,207,.25)}
+.end-msg{margin:12px 0 8px;min-height:6em;font-size:18px;line-height:1.6;white-space:pre-line}
+.end-meta{margin-bottom:20px;color:var(--muted);font-size:14px;line-height:1.6}
+#fx{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:100}
+.confetti{position:fixed;top:-24px;width:10px;height:14px;border-radius:3px;animation:fall linear forwards}
+@keyframes fall{to{transform:translate3d(var(--dx),110vh,0) rotate(var(--rot))}}
+.heart{position:fixed;bottom:-50px;animation:up linear forwards}
+@keyframes up{from{transform:translateY(0) scale(.6);opacity:1}to{transform:translateY(-110vh) scale(1.15);opacity:0}}
+#toasts{position:fixed;top:12px;left:0;right:0;z-index:200;display:flex;flex-direction:column;align-items:center;pointer-events:none}
+.toast{margin-top:6px;padding:8px 16px;border-radius:999px;background:#fff;box-shadow:var(--shadow);font-size:14px;animation:toastIn 2.6s ease forwards}
+@keyframes toastIn{0%{opacity:0;transform:translateY(-8px)}10%,85%{opacity:1;transform:none}100%{opacity:0}}
+@media (max-width:480px){.screen{padding:12px}#screen-game{padding:10px 10px 12px;gap:8px}.card{padding:22px 16px}.text{font-size:16px}.dialog{padding:12px 14px 16px}.choice{padding:12px 14px;font-size:15px}.yes{padding:14px 32px}}
+</style>
+</head>
+<body>
+<audio id="bgm" src="music.mp3" loop preload="auto"></audio>
+<div class="ambient" id="ambient"></div>
+<div id="toasts"></div>
+<div id="fx"></div>
+
+<section class="screen active" id="screen-start">
+  <div class="card">
+    <div class="big-emoji">🏰</div>
+    <h1 id="gameTitle">Приключение</h1>
+    <p class="subtitle">Побег из замка</p>
+    <p class="lead">Вы вдвоём. Один замок. Много дверей, и все, кажется, против. Справимся.</p>
+    <button class="btn primary big" id="startBtn">Начать ✨</button>
+    <div class="row"><button class="btn ghost small" data-music data-on="🎵 Музыка: вкл" data-off="🔇 Музыка: выкл"></button></div>
+    <div class="row"><a class="btn ghost small back-menu-novel" href="index.html" style="text-decoration:none">← В меню</a></div>
+  </div>
+</section>
+
+<section class="screen" id="screen-game">
+  <header class="hud">
+    <div class="segs" id="segs"><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="hud-row">
+      <span id="chapterLabel"></span>
+      <span class="hud-btns">
+        <button class="icon-btn" data-music data-on="🎵" data-off="🔇" title="Музыка"></button>
+        <button class="icon-btn" id="restartBtn" title="Начать сначала">↺</button>
+      </span>
+    </div>
+    <div class="inv" id="inv"></div>
+  </header>
+  <main class="scene" id="scene">
+    <div class="art" id="art"><span class="emo" id="artEmo"></span><span class="room" id="room"></span></div>
+    <div class="photo" id="photo" hidden><img id="photoImg" alt=""><p class="missing" id="missing" hidden></p></div>
+  </main>
+  <div class="choices" id="choices" hidden></div>
+  <footer class="dialog" id="dialog">
+    <span class="speaker" id="speaker" hidden></span>
+    <p class="text" id="text"></p>
+    <span class="hint" id="hint" hidden>▼</span>
+  </footer>
+</section>
+
+<section class="screen" id="screen-ask">
+  <div class="card">
+    <div class="big-emoji">💌</div>
+    <p class="ask-q" id="askQ"></p>
+    <div class="ask-btns" id="askBtns">
+      <button class="btn yes" id="yesBtn">Да 💖</button>
+      <div class="no-slot"><button class="no" id="noBtn">Нет</button></div>
+    </div>
+  </div>
+</section>
+
+<section class="screen" id="screen-end">
+  <div class="card">
+    <div class="big-emoji">💖</div>
+    <p class="end-msg" id="endMsg"></p>
+    <p class="end-meta" id="endMeta"></p>
+    <button class="btn primary" id="againBtn">Начать сначала ↺</button>
+  </div>
+</section>
+
+<script>
+const CONFIG = {
+  name: 'Люси',
+  hero: 'Кирилл',
+  date: '',
+  question: 'Будешь моей Валентинкой?',
+  finalMessage: 'Ура! Значит, ты — моя Валентинка 💙\nСпасибо за этот побег. С тобой даже замок выглядит уютно.\nТы лучший напарник в любом приключении. Люблю тебя, {L}.'
+};
+const ITEMS = {
+  chocolate: { icon: '🍫', name: 'Шоколадка' },
+  pharaon: { icon: '🃏', name: 'Карта «pharaon»' },
+  blue: { icon: '🗝️', name: 'Голубой ключ' }
+};
+const CHAPTERS = ['Башня', 'Коридор с портретами', 'Двор и стражник', 'Галерея', 'Последняя дверь'];
+const NO_LINES = ['Не та кнопка 😏', 'Ты уверена? 🥺', 'Ой, промахнулась 😜', 'Эта кнопка занята 😌', 'Попробуй ещё раз 😉', 'Нет — не вариант 🙃'];
+const SPEAK = { L: CONFIG.name, K: CONFIG.hero, P: 'Стражник Пельмень', F: '📸 Улика' };
+const PHOTO_EXTS = ['jpg', 'jpeg', 'png', 'webp'];
+const SCENES = {
+  c1: { ch: 1, art: '🏰', room: 'Башня', blocks: [
+    { t: 'Вы очнулись в башне. Дверь заперта. Окно маленькое. Зато за ним голубое небо и ни одной лестницы.' },
+    { who: 'L', t: '{K}, ты помнишь, как мы сюда попали?' },
+    { who: 'K', t: 'Помню. Ты сказала «пойдём», я сказал «ок». Всё шло по плану.' },
+    { who: 'L', t: 'Это был не план. Это была катастрофа.' },
+    { who: 'K', t: 'Я, конечно, уебище. Но дверь я уже пробовал. Она против.' },
+    { photo: 1, who: 'F', t: 'Улика №1. Здесь я выгляжу увереннее, чем сейчас. Это подозрительно.' },
+    { opts: () => [
+      { label: 'Осмотреть комнату', to: 'c1a', fx: { add: ['chocolate'], hearts: 1 } },
+      { label: 'Подёргать голубую дверь', to: 'c1b', fx: { hearts: 1 } },
+      { label: 'Крикнуть «Гиперзаряд!»', to: 'c1c', fx: { hearts: 2, flags: { hyper: true } } }
+    ] }
+  ] },
+  c1a: { ch: 1, art: '🧳', room: 'Сундук', next: 'c2', blocks: [
+    { t: 'В углу стоит старый сундук. Пыльный, но честный.' },
+    { who: 'L', t: 'Ой, там что-то есть!' },
+    { t: 'Внутри одна шоколадка. На обёртке кто-то написал: «Для тех, кто не сдаётся».' },
+    { who: 'L', t: 'Это мне?' },
+    { who: 'K', t: 'Тебе. Я уже трижды сдавался, мне такое не положено.' },
+    { t: 'Шоколадку решили приберечь. {L} назвала это стратегическим запасом.' }
+  ] },
+  c1b: { ch: 1, art: '🚪', room: 'Голубая дверь', next: 'c2', blocks: [
+    { t: 'Дверь голубая. Очень голубая. {L} сразу её одобрила.' },
+    { who: 'L', t: 'Смотри, скважина в форме цветка. Кто так делает?' },
+    { who: 'K', t: 'Тот, кто строил замок и не любил обычные ключи.' },
+    { t: '{L} щурится на дверь. Ключ будет голубым. Она в этом уверена.' },
+    { who: 'L', t: 'Запомни. Я всегда права насчёт цвета.' },
+    { who: 'K', t: 'Запомнил. Записываю, а то ты потом напомнишь.' }
+  ] },
+  c1c: { ch: 1, art: '📢', room: 'Эхо', next: 'c2', blocks: [
+    { who: 'K', t: 'ГИПЕРЗАРЯД!' },
+    { t: 'Эхо подхватило слово и унесло его по коридору. Дверь, конечно, не открылась.' },
+    { who: 'L', t: 'Ты серьёзно сейчас?' },
+    { t: '{L} смеётся так, что эхо смеётся вместе с ней. За дверью кто-то спрашивает: «Что там у вас происходит?»' },
+    { who: 'K', t: 'Всё нормально. Это гиперзаряд.' },
+    { t: 'За дверью замолчали. Потом тихо ответили: «Понятно».' }
+  ] },
+  c2: { ch: 2, art: '🖼️', room: 'Коридор с портретами', blocks: [
+    { t: 'Дверь всё-таки открылась. Наверное, ей стало скучно. За ней длинный коридор с портретами.' },
+    { t: 'На всех портретах один и тот же человек с очень недовольным лицом.' },
+    { who: 'K', t: '{L}, этот портрет на меня похож.' },
+    { who: 'L', t: 'Это комплимент или оскорбление?' },
+    { who: 'K', t: 'Пока не решил. Скорее оскорбление. Но в красивой раме.' },
+    { opts: () => [
+      { label: 'Зайти в библиотеку', to: 'c2a', fx: { hearts: 1, flags: { map: true } } },
+      { label: 'Пойти на кухню, там пахнет сладким', to: 'c2b', fx: { add: ['chocolate'], hearts: 1 } },
+      { label: 'Заглянуть в зал с фараоном', to: 'c2c', fx: { add: ['pharaon'], hearts: 1 } }
+    ] }
+  ] },
+  c2a: { ch: 2, art: '📚', room: 'Библиотека', next: 'c3', blocks: [
+    { t: 'Книги падают с полок, если смотреть на них слишком пристально. Мы смотрели. Они упали.' },
+    { t: 'Среди них нашлась карта замка. Один путь на ней обведён голубым.' },
+    { who: 'L', t: 'Голубым? Значит, этот путь важный.' },
+    { who: 'K', t: 'Или тот, кто рисовал карту, просто любил голубой.' },
+    { who: 'L', t: 'Тогда он мне уже нравится.' }
+  ] },
+  c2b: { ch: 2, art: '🍳', room: 'Кухня', next: 'c3', blocks: [
+    { t: 'На кухне никого нет. Зато на столе стоит тарелка с шоколадками.' },
+    { who: 'L', t: 'Это улика?' },
+    { who: 'K', t: 'Самая вкусная улика из всех.' },
+    { t: 'Одну шоколадку забрали с собой. Остальные оставили. Мы не жадные, мы дисциплинированные.' }
+  ] },
+  c2c: { ch: 2, art: '🏺', room: 'Зал фараона', next: 'c3', blocks: [
+    { t: 'Зал весь в золоте. В центре статуя фараона с очень серьёзным лицом.' },
+    { who: 'L', t: 'Pharaon! Вот это я люблю.' },
+    { t: 'На пьедестале лежит карта «pharaon». {L} берёт её так бережно, будто это ключ от всего замка.' },
+    { who: 'K', t: '{L}, это не ключ.' },
+    { who: 'L', t: 'Пока не ключ.' }
+  ] },
+  c3: { ch: 3, art: '🌿', room: 'Двор', blocks: [
+    { t: 'Выход наружу — через двор. У ворот стоит стражник. Большой шлем, копьё и очень серьёзное лицо.' },
+    { who: 'P', t: 'Стой! Кто идёт?' },
+    { who: 'K', t: 'Мы. Мы идём.' },
+    { who: 'P', t: 'Пароль!' },
+    { opts: s => [
+      { label: s.flags.map ? 'Тайный ход под плющом (по карте!)' : 'Тайный ход под плющом', to: 'c3d', fx: { add: ['blue'], hearts: 1 } },
+      s.items.includes('pharaon')
+        ? { label: 'Показать карту «pharaon»', to: 'c3a', fx: { hearts: 2 } }
+        : { label: 'Поговорить с Пельменем', to: 'c3e', fx: { hearts: 1 } },
+      s.items.includes('chocolate')
+        ? { label: 'Предложить шоколадку', to: 'c3b', fx: { remove: ['chocolate'], hearts: 1 } }
+        : { label: 'Сказать «Гиперзаряд!»', to: 'c3c', fx: { hearts: 2 } }
+    ] }
+  ] },
+  c3a: { ch: 3, art: '🃏', room: 'Ворота', next: 'c4', blocks: [
+    { t: 'Вы протянули карту. Пельмень посмотрел на неё и вздохнул, будто ему вернули детство.' },
+    { who: 'P', t: 'Pharaon. Проходите. Только тихо.' },
+    { who: 'L', t: 'Почему тихо?' },
+    { who: 'P', t: 'Я тоже люблю pharaon. Это секрет.' }
+  ] },
+  c3b: { ch: 3, art: '🍫', room: 'Ворота', next: 'c4', blocks: [
+    { t: 'Шоколадка исчезла в шлеме быстрее, чем вы успели моргнуть.' },
+    { who: 'P', t: 'Ворота открыты. Это не взятка. Это знак уважения.' },
+    { who: 'K', t: 'Знак уважения к шоколадке.' },
+    { who: 'P', t: 'Не уточняйте.' }
+  ] },
+  c3c: { ch: 3, art: '📢', room: 'Ворота', next: 'c4', blocks: [
+    { who: 'K', t: 'Гиперзаряд!' },
+    { t: 'Пельмень моргнул. Потом кивнул: «Правильно». Ворота открылись сами. Никто не спросил как.' }
+  ] },
+  c3d: { ch: 3, art: '🌿', room: 'Тайный ход', next: 'c4', blocks: [
+    { t: 'Тайный ход под плющом. Пахнет землёй и чем-то очень старым.' },
+    { who: 'L', t: 'Смотри! Ключ!' },
+    { t: 'На каменной полке лежит ключ. Голубой. Конечно, голубой.' },
+    { who: 'L', t: 'Я же говорила.' },
+    { who: 'K', t: 'Ты опять оказалась права. Насчёт цвета.' }
+  ] },
+  c3e: { ch: 3, art: '🗣️', room: 'Ворота', next: 'c4', blocks: [
+    { who: 'K', t: 'Почему вы такой серьёзный?' },
+    { who: 'P', t: 'Работа такая. Улыбаться нельзя, пока не принесут шоколадку.' },
+    { who: 'L', t: 'А если мы её принесём?' },
+    { who: 'P', t: 'Тогда я улыбнусь. Но только внутри шлема.' }
+  ] },
+  c4: { ch: 4, art: '🎨', room: 'Галерея', blocks: [
+    { t: 'Галерея. На одном портрете кто-то нарисовал усы. {L} уверена, что это сделал {K}.' },
+    { who: 'K', t: 'Я не рисовал. Я, конечно, много чего делаю, но усы — нет.' },
+    { photo: 2, who: 'F', t: 'Улика №2. Доказательство того, что ты красивее меня. Суд принял это единогласно.' },
+    { who: 'L', t: '{K}, у тебя очень серьёзное лицо.' },
+    { who: 'K', t: 'Я думал о шоколадке.' },
+    { opts: s => [
+      { label: 'Поискать тайник за картиной', to: 'c4a', fx: { hearts: 1 } },
+      s.items.includes('chocolate')
+        ? { label: 'Поделиться шоколадкой с {L}', to: 'c4b', fx: { remove: ['chocolate'], hearts: 3 } }
+        : { label: 'Сказать {L}, что она лучшая', to: 'c4c', fx: { hearts: 2 } },
+      { label: 'Постучать по стене', to: 'c4d', fx: { hearts: 1 } }
+    ] }
+  ] },
+  c4a: { ch: 4, art: '🔦', room: 'Тайник', next: 'c5', blocks: [
+    { t: 'За картиной тайник. Внутри свеча и записка: «Вы почти там».' },
+    { who: 'L', t: 'Почти — это сколько?' },
+    { who: 'K', t: 'Примерно как мои шансы не потеряться в этом замке.' }
+  ] },
+  c4b: { ch: 4, art: '🍫', room: 'Шоколад на двоих', next: 'c5', blocks: [
+    { t: 'Шоколадка разломилась ровно пополам. {L} посмотрела на половинки. Потом на {K}.' },
+    { who: 'L', t: 'Это честно?' },
+    { who: 'K', t: 'Почти. Большая — тебе.' },
+    { who: 'L', t: 'Ты уебище.' },
+    { who: 'K', t: 'Знаю.' }
+  ] },
+  c4c: { ch: 4, art: '💬', room: 'Комплимент', next: 'c5', blocks: [
+    { who: 'K', t: '{L}, ты лучшая напарница в этом замке. И в соседнем тоже.' },
+    { who: 'L', t: 'Ты пытаешься меня подкупить?' },
+    { who: 'K', t: 'Нет. Это бесплатно и правда.' },
+    { t: '{L} смеётся. Замок явно не ожидал такого.' }
+  ] },
+  c4d: { ch: 4, art: '🧱', room: 'Стена', next: 'c5', blocks: [
+    { t: 'Вы постучали по стене. Она ответила три раза.' },
+    { who: 'L', t: 'Это код.' },
+    { who: 'K', t: 'Это стена.' },
+    { who: 'L', t: 'Это код, {K}.' },
+    { t: 'Где-то внутри щёлкнуло. Значит, код.' }
+  ] },
+  c5: { ch: 5, art: '🔐', room: 'Последняя дверь', blocks: [
+    { t: 'Последняя дверь. Тяжёлая, с замочной скважиной. На табличке написано: «Открывается ключом, шоколадкой или гиперзарядом. Выбирайте с умом».' },
+    { photo: 3, who: 'F', t: 'Улика №3. На ней мы оба выглядим так, будто знаем, где выход. Не знаем.' },
+    { who: 'L', t: 'Ну что, выбираем?' },
+    { who: 'K', t: 'Я за гиперзаряд.' },
+    { opts: s => {
+      const o = [];
+      if (s.items.includes('blue')) o.push({ label: 'Вставить голубой ключ', to: 'end1' });
+      if (s.items.includes('chocolate')) o.push({ label: 'Отдать шоколадку Пельменю через окошко', to: 'end2', fx: { remove: ['chocolate'] } });
+      o.push({ label: 'Толкнуть дверь и крикнуть «Гиперзаряд!»', to: 'end3' });
+      if (o.length < 2) o.push({ label: 'Сесть у двери и поговорить', to: 'end4' });
+      return o;
+    } }
+  ] },
+  end1: { ch: 5, art: '🌤️', room: 'Голубой путь', ending: 'Голубой путь 💙', next: 'final', blocks: [
+    { t: 'Голубой ключ повернулся в замке, будто только этого и ждал. Дверь открылась. За ней лестница и небо того же цвета.' },
+    { who: 'L', t: 'Я же говорила, что ключ будет голубым.' },
+    { who: 'K', t: 'Говорила. Ты всегда права насчёт цвета.' },
+    { t: 'Вы вышли из замка вместе. Это и был план. Ну, почти.' }
+  ] },
+  end2: { ch: 5, art: '🍫', room: 'Сладкая сделка', ending: 'Сладкая сделка 🍫', next: 'final', blocks: [
+    { t: 'Шоколадка проехала через окошко. Из-за двери донёсся тихий звук. Подозрительно похожий на всхлип.' },
+    { who: 'P', t: 'Это было... очень честно. Проходите.' },
+    { who: 'L', t: 'Пельмень, ты плачешь?' },
+    { who: 'P', t: 'Нет. Это шлем потеет.' },
+    { t: 'Дверь открылась. Вы вышли на свободу. Сладко и с достоинством.' }
+  ] },
+  end3: { ch: 5, art: '⚡', room: 'Гиперзаряд', ending: 'Гиперзаряд ⚡', next: 'final', blocks: [
+    { who: 'K', t: 'ГИПЕРЗАРЯД!' },
+    { t: 'Дверь не выдержала и открылась от одного плеча. Вы вылетели во двор, прокатились по траве и остановились на клумбе.' },
+    { who: 'L', t: 'Это было очень по-нашему.' },
+    { who: 'K', t: 'Зато быстро.' }
+  ] },
+  end4: { ch: 5, art: '💬', room: 'Разговор у двери', ending: 'Долгий разговор 💬', next: 'final', blocks: [
+    { t: 'Вы сели у двери и начали говорить. Обо всём. Стражник Пельмень тоже подслушивал.' },
+    { who: 'P', t: 'А можно я тоже?' },
+    { t: 'Дверь так и не открылась. Зато вы поняли, что выход — не самое важное. Звучит пафосно. Пельмень сказал то же самое.' }
+  ] },
+  final: { ch: 5, art: '💌', room: 'Признание', ask: true, blocks: [
+    { t: 'Вы почти на свободе. Осталось одно дело. Оно важнее любого замка.' },
+    { photo: 4, who: 'F', t: 'Последняя улика. Дело закрыто, обвиняемый счастлив.' },
+    { who: 'K', t: '{L}, я, конечно, уебище. Но ты почему-то со мной. Поэтому спрошу.' }
+  ] }
+};
+const $ = id => document.getElementById(id);
+const T = s => s.replaceAll('{L}', CONFIG.name).replaceAll('{K}', CONFIG.hero);
+const state = { scene: '', i: 0, items: [], flags: {}, hearts: 0, ending: '', chapter: 1 };
+let typeTimer = null, skipTyping = null, onAdvance = null, noCount = 0, musicOn = true;
+const bgm = $('bgm');
+bgm.volume = 0.35;
+
+function show(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === id));
+}
+
+function type(el, text, done) {
+  const chars = Array.from(text);
+  let i = 0;
+  el.textContent = '';
+  el.classList.add('typing');
+  const finish = () => {
+    clearTimeout(typeTimer);
+    skipTyping = null;
+    el.textContent = text;
+    el.classList.remove('typing');
+    if (done) done();
+  };
+  const step = () => {
+    el.textContent = chars.slice(0, ++i).join('');
+    if (i >= chars.length) return finish();
+    typeTimer = setTimeout(step, /[.!?…]/.test(chars[i - 1]) ? 300 : 28);
+  };
+  skipTyping = finish;
+  typeTimer = setTimeout(step, 28);
+}
+
+function say(who, text) {
+  const sp = $('speaker');
+  sp.textContent = SPEAK[who] || '';
+  sp.dataset.who = who;
+  sp.hidden = !SPEAK[who];
+  $('hint').hidden = true;
+  type($('text'), T(text), () => {
+    $('hint').hidden = false;
+    onAdvance = nextBlock;
+  });
+}
+
+function advance() {
+  if (skipTyping) return skipTyping();
+  if (onAdvance) {
+    const next = onAdvance;
+    onAdvance = null;
+    next();
+  }
+}
+
+function nextBlock() {
+  const sc = SCENES[state.scene];
+  if (state.i >= sc.blocks.length) return sc.ask ? showAsk() : enter(sc.next);
+  const b = sc.blocks[state.i++];
+  if (b.opts) return showChoices(b.opts);
+  if (b.photo) showPhoto(b.photo);
+  say(b.who || 'N', b.t);
+}
+
+function enter(id) {
+  const sc = SCENES[id];
+  state.scene = id;
+  state.i = 0;
+  state.chapter = sc.ch;
+  if (sc.ending) state.ending = sc.ending;
+  $('artEmo').textContent = sc.art;
+  $('room').textContent = sc.room;
+  $('art').hidden = false;
+  $('photo').hidden = true;
+  renderHud();
+  nextBlock();
+}
+
+function showChoices(optsFn) {
+  const box = $('choices');
+  box.innerHTML = '';
+  optsFn(state).forEach((o, k) => {
+    const b = document.createElement('button');
+    b.className = 'choice';
+    b.textContent = T(o.label);
+    b.style.animationDelay = k * 0.12 + 's';
+    b.onclick = () => {
+      box.hidden = true;
+      box.innerHTML = '';
+      applyFx(o.fx);
+      enter(o.to);
+    };
+    box.appendChild(b);
+  });
+  box.hidden = false;
+}
+
+function applyFx(fx = {}) {
+  (fx.add || []).forEach(k => {
+    if (!state.items.includes(k)) {
+      state.items.push(k);
+      toast(`Получено: ${ITEMS[k].icon} ${ITEMS[k].name}`);
+    }
+  });
+  state.items = state.items.filter(k => !(fx.remove || []).includes(k));
+  state.hearts += fx.hearts || 0;
+  Object.assign(state.flags, fx.flags || {});
+  renderHud();
+}
+
+function renderHud() {
+  const ch = state.chapter;
+  $('chapterLabel').textContent = `Глава ${ch} из ${CHAPTERS.length} · ${CHAPTERS[ch - 1]}`;
+  [...$('segs').children].forEach((s, k) => s.classList.toggle('on', k < ch));
+  const chips = state.items.map(k => `${ITEMS[k].icon} ${ITEMS[k].name}`);
+  if (state.flags.map) chips.push('🗺️ Карта замка');
+  if (state.flags.hyper) chips.push('⚡ Гиперзаряд');
+  chips.push(`💖 ${state.hearts}`);
+  $('inv').innerHTML = chips.map(c => `<span class="chip">${c}</span>`).join('');
+}
+
+function showPhoto(n) {
+  const img = $('photoImg');
+  let k = 0;
+  $('art').hidden = true;
+  $('photo').hidden = false;
+  $('missing').hidden = true;
+  img.hidden = false;
+  img.onerror = () => {
+    if (++k < PHOTO_EXTS.length) {
+      img.src = `photos/${n}.${PHOTO_EXTS[k]}`;
+      return;
+    }
+    img.hidden = true;
+    $('missing').textContent = `📷 Положите фото: photos/${n}.jpg`;
+    $('missing').hidden = false;
+  };
+  img.src = `photos/${n}.${PHOTO_EXTS[0]}`;
+}
+
+function startGame() {
+  clearTimeout(typeTimer);
+  skipTyping = null;
+  onAdvance = null;
+  Object.assign(state, { scene: '', i: 0, items: [], flags: {}, hearts: 0, ending: '', chapter: 1 });
+  $('choices').hidden = true;
+  $('choices').innerHTML = '';
+  $('fx').innerHTML = '';
+  show('screen-game');
+  enter('c1');
+}
+
+function syncMusic() {
+  document.querySelectorAll('[data-music]').forEach(b => { b.textContent = musicOn ? b.dataset.on : b.dataset.off; });
+}
+
+function playMusic() {
+  if (!musicOn) return;
+  const p = bgm.play();
+  if (p) p.catch(() => toast('Музыка не играет: положите music.mp3 рядом с index.html'));
+}
+
+function toggleMusic() {
+  musicOn = !musicOn;
+  if (musicOn) playMusic();
+  else bgm.pause();
+  syncMusic();
+}
+
+function toast(msg) {
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.textContent = msg;
+  $('toasts').appendChild(t);
+  setTimeout(() => t.remove(), 2600);
+}
+function showAsk() {
+  show('screen-ask');
+  noCount = 0;
+  resetNo();
+  $('yesBtn').style.transform = '';
+  $('askBtns').classList.remove('show');
+  type($('askQ'), T(CONFIG.question), () => $('askBtns').classList.add('show'));
+}
+
+function resetNo() {
+  const b = $('noBtn');
+  b.classList.remove('run');
+  b.style.left = '';
+  b.style.top = '';
+  b.textContent = 'Нет';
+}
+
+function escapeNo(px, py) {
+  const b = $('noBtn');
+  const y = $('yesBtn').getBoundingClientRect();
+  const w = b.offsetWidth, h = b.offsetHeight;
+  let x, ty, tries = 0;
+  do {
+    x = 8 + Math.random() * (innerWidth - w - 16);
+    ty = 8 + Math.random() * (innerHeight - h - 16);
+    tries++;
+  } while (tries < 60 && (
+    (px != null && Math.hypot(x + w / 2 - px, ty + h / 2 - py) < 160) ||
+    (x < y.right + 16 && x + w > y.left - 16 && ty < y.bottom + 16 && ty + h > y.top - 16)
+  ));
+  b.classList.add('run');
+  b.style.left = x + 'px';
+  b.style.top = ty + 'px';
+}
+
+document.addEventListener('pointermove', e => {
+  if (!$('screen-ask').classList.contains('active')) return;
+  const r = $('noBtn').getBoundingClientRect();
+  if (Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2)) < 120) escapeNo(e.clientX, e.clientY);
+});
+
+$('noBtn').addEventListener('pointerdown', e => {
+  if ($('screen-ask').classList.contains('active')) escapeNo(e.clientX, e.clientY);
+});
+
+$('noBtn').addEventListener('click', () => {
+  noCount++;
+  $('noBtn').textContent = NO_LINES[(noCount - 1) % NO_LINES.length];
+  $('yesBtn').style.transform = `scale(${Math.min(1 + noCount * 0.08, 1.6)})`;
+  escapeNo();
+});
+
+$('yesBtn').addEventListener('click', celebrate);
+
+function celebrate() {
+  show('screen-end');
+  $('endMeta').textContent = ['Твоя концовка: ' + state.ending, '💖 Сердечек: ' + state.hearts, CONFIG.date ? '📅 ' + CONFIG.date : ''].filter(Boolean).join(' · ');
+  type($('endMsg'), T(CONFIG.finalMessage));
+  burst();
+}
+
+function burst() {
+  const layer = $('fx');
+  const colors = ['#8ecbf2', '#ffb3c7', '#fff0a6', '#b9f0d6', '#d7c4ff', '#ffffff'];
+  for (let k = 0; k < 140; k++) {
+    const c = document.createElement('i');
+    c.className = 'confetti';
+    c.style.left = Math.random() * 100 + 'vw';
+    c.style.background = colors[k % colors.length];
+    c.style.animationDuration = 2.4 + Math.random() * 2.6 + 's';
+    c.style.animationDelay = Math.random() * 0.9 + 's';
+    c.style.setProperty('--dx', Math.random() * 160 - 80 + 'px');
+    c.style.setProperty('--rot', Math.random() * 900 - 450 + 'deg');
+    layer.appendChild(c);
+  }
+  const icons = ['💖', '💙', '💗', '💕', '🤍'];
+  for (let k = 0; k < 26; k++) {
+    const h = document.createElement('span');
+    h.className = 'heart';
+    h.textContent = icons[k % icons.length];
+    h.style.left = Math.random() * 100 + 'vw';
+    h.style.fontSize = 18 + Math.random() * 22 + 'px';
+    h.style.animationDuration = 3 + Math.random() * 3 + 's';
+    h.style.animationDelay = Math.random() * 1.5 + 's';
+    layer.appendChild(h);
+  }
+  setTimeout(() => { layer.innerHTML = ''; }, 9000);
+}
+
+for (let k = 0; k < 14; k++) {
+  const s = document.createElement('span');
+  s.textContent = ['💙', '💗', '💖', '🤍'][k % 4];
+  s.style.left = Math.random() * 100 + '%';
+  s.style.fontSize = 14 + Math.random() * 18 + 'px';
+  s.style.animationDuration = 14 + Math.random() * 16 + 's';
+  s.style.animationDelay = -Math.random() * 20 + 's';
+  $('ambient').appendChild(s);
+}
+
+$('gameTitle').textContent = `Приключение для ${CONFIG.name}`;
+document.title = `Приключение для ${CONFIG.name}`;
+$('startBtn').addEventListener('click', () => { playMusic(); startGame(); });
+$('restartBtn').addEventListener('click', () => { if (confirm('Начать приключение сначала?')) startGame(); });
+$('againBtn').addEventListener('click', startGame);
+$('dialog').addEventListener('click', advance);
+document.querySelectorAll('[data-music]').forEach(b => b.addEventListener('click', toggleMusic));
+document.addEventListener('keydown', e => {
+  if (!$('screen-game').classList.contains('active')) return;
+  if ((e.code === 'Space' || e.code === 'Enter') && !e.target.closest('button')) {
+    e.preventDefault();
+    advance();
+  }
+});
+window.addEventListener('resize', () => { if ($('noBtn').classList.contains('run')) escapeNo(); });
+syncMusic();
+</script>
+</body>
+</html>

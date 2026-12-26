@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Галерея · История любви</title>
+<meta name="theme-color" content="#0b0a20">
+<style>
+:root{
+  --bg0:#070617; --bg1:#120e30; --bg2:#2a1440;
+  --ink:#f5eeff; --muted:#b3a8d6; --dim:#8478ab;
+  --blue:#8ecbf2; --pink:#ffb3c7; --amber:#ffb066; --lilac:#c9a2ff;
+  --sans:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+  --serif:Georgia,"Times New Roman",serif;
+  --mono:"Consolas","Lucida Console","Courier New",monospace;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;min-height:100%}
+body{min-height:100vh;min-height:100dvh;color:var(--ink);font-family:var(--sans);
+  background:
+    radial-gradient(1100px 560px at 88% -6%, rgba(201,162,255,.18), transparent 62%),
+    radial-gradient(900px 540px at 4% 12%, rgba(255,143,176,.13), transparent 60%),
+    radial-gradient(1000px 640px at 50% 118%, rgba(90,141,240,.16), transparent 62%),
+    linear-gradient(180deg,var(--bg0) 0%,var(--bg1) 50%,var(--bg2) 120%);
+  background-attachment:fixed;overflow-x:hidden}
+#sky{position:fixed;inset:0;z-index:0;width:100%;height:100%;pointer-events:none}
+main{position:relative;z-index:2;width:min(1120px,100%);margin:0 auto;padding:clamp(16px,2.6vh,28px) clamp(14px,3vw,26px) 40px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:clamp(14px,3vh,30px)}
+.back{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 16px;border-radius:999px;text-decoration:none;color:#eadfff;font-size:13px;font-weight:600;letter-spacing:.02em;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);transition:background .25s,transform .25s,border-color .25s}
+.back:hover{background:rgba(255,255,255,.14);transform:translateX(-3px);border-color:rgba(255,255,255,.3)}
+.back b{font-weight:400;opacity:.7}
+.badge{display:inline-flex;align-items:center;gap:8px;padding:6px 13px 5px;border-radius:999px;font-family:var(--mono);font-weight:700;font-size:11px;letter-spacing:.2em;color:#ffd0e0;background:rgba(255,179,199,.10);border:1px solid rgba(255,179,199,.36)}
+.head{text-align:center;margin-bottom:clamp(18px,3.4vh,34px);animation:riseIn .7s cubic-bezier(.2,.8,.2,1) both}
+.head h1{margin:12px 0 8px;font-size:clamp(34px,5.6vw,58px);line-height:1;font-weight:800;letter-spacing:-.02em;background:linear-gradient(180deg,#fff 10%,#e6e0ff 55%,#c3b3f5 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 26px rgba(180,150,255,.25))}
+.head h1 em{font-family:var(--serif);font-style:italic;font-weight:600;background:linear-gradient(100deg,#ffb3c7,#c9b6ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.head p{margin:0 auto;max-width:560px;font-size:clamp(14px,1.6vw,16px);line-height:1.55;color:var(--muted)}
+@keyframes riseIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+
+.grid{columns:3;column-gap:18px}
+@media (max-width:920px){.grid{columns:2}}
+@media (max-width:600px){.grid{columns:1}}
+.shot{display:block;width:100%;break-inside:avoid;-webkit-column-break-inside:avoid;page-break-inside:avoid;margin:0 0 18px;padding:0;text-align:left;font:inherit;color:inherit;cursor:zoom-in;position:relative;border-radius:24px;overflow:hidden;border:1px solid rgba(255,255,255,.12);background:rgba(14,10,34,.72);box-shadow:0 22px 46px -20px rgba(0,0,0,.75);transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s,border-color .35s;animation:riseIn .7s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(.08s + var(--i,0)*.06s)}
+.shot:hover,.shot:focus-visible{transform:translateY(-5px);border-color:rgba(255,255,255,.26);outline:none;box-shadow:0 30px 56px -20px rgba(0,0,0,.85),0 0 46px -14px var(--glow,#ffb3c7)}
+.shot .ph{display:block;position:relative;overflow:hidden;background:#0e0b22}
+.shot img{display:block;width:100%;height:auto;transition:transform .7s cubic-bezier(.2,.8,.2,1)}
+.shot:hover img{transform:scale(1.04)}
+.shot .cap{display:block;padding:13px 17px 15px;background:linear-gradient(180deg,rgba(22,16,48,.88),rgba(12,9,30,.96))}
+.shot .cap b{display:block;font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.17em;text-transform:uppercase;color:var(--ac,#ffb3c7);margin-bottom:5px}
+.shot .cap span{display:block;font-size:14.5px;line-height:1.42;color:#f3ecff}
+.shot .zoom{position:absolute;right:12px;top:12px;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;color:#fff;background:rgba(8,6,22,.55);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;transform:scale(.8);transition:opacity .25s,transform .25s}
+.shot:hover .zoom,.shot:focus-visible .zoom{opacity:1;transform:none}
+
+.secret{margin:28px auto 0;max-width:720px;display:flex;align-items:center;gap:18px;padding:20px 22px;border-radius:26px;background:linear-gradient(140deg,rgba(255,255,255,.08),rgba(255,255,255,.025));border:1px solid rgba(255,255,255,.13);box-shadow:0 20px 46px -22px rgba(0,0,0,.7)}
+.secret .lock{flex:none;width:56px;height:56px;border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:26px;background:rgba(255,176,102,.12);border:1px solid rgba(255,176,102,.38);filter:drop-shadow(0 0 12px rgba(255,160,80,.35))}
+.secret h3{margin:0 0 5px;font-size:18px;font-weight:800;color:#ffe2b8}
+.secret p{margin:0;font-size:13.5px;line-height:1.5;color:var(--muted)}
+.secret a{margin-left:auto;flex:none;display:inline-flex;align-items:center;gap:7px;height:40px;padding:0 18px;border-radius:999px;text-decoration:none;font-weight:700;font-size:13.5px;color:#1c1124;background:linear-gradient(135deg,#ffb066,#ff8f5a);box-shadow:0 8px 24px -8px rgba(255,150,80,.65);transition:transform .25s,filter .25s}
+.secret a:hover{transform:translateY(-2px);filter:brightness(1.07)}
+@media (max-width:640px){.secret{flex-wrap:wrap;gap:14px}.secret a{margin-left:0;width:100%;justify-content:center}.secret div{flex:1;min-width:200px}}
+.top-actions{display:flex;align-items:center;gap:10px}
+
+footer{margin-top:30px;text-align:center;font-size:12.5px;color:var(--dim)}
+footer a{color:#ffb3c7;text-decoration:none;border-bottom:1px dotted rgba(255,179,199,.4)}
+
+#lb{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(5,4,16,.9);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);animation:fadeIn .25s ease}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+#lb figure{margin:0;max-width:min(92vw,860px);max-height:92vh;display:flex;flex-direction:column;align-items:center;gap:12px;animation:pop .3s cubic-bezier(.2,.8,.2,1)}
+@keyframes pop{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+#lbImg{display:block;max-width:100%;max-height:76vh;border-radius:18px;box-shadow:0 24px 70px rgba(0,0,0,.75);object-fit:contain;background:#0e0b22}
+#lbCap{text-align:center;font-size:14.5px;line-height:1.45;color:#f3ecff;max-width:560px}
+#lbCap b{display:block;font-family:var(--mono);font-size:10.5px;letter-spacing:.17em;text-transform:uppercase;color:#ffb3c7;margin-bottom:4px}
+#lbClose{position:absolute;top:calc(14px + env(safe-area-inset-top));right:14px;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);color:#fff;font-size:18px;cursor:pointer;transition:background .2s,transform .2s}
+#lbClose:hover{background:rgba(255,255,255,.2);transform:rotate(90deg)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001s!important;transition-duration:.001s!important}}
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<main>
+  <div class="topbar">
+    <a class="back" href="index.html"><span>←</span> <b>На главную</b></a>
+    <div class="top-actions"><span class="badge">ГАЛЕРЕЯ</span></div>
+  </div>
+  <header class="head">
+    <h1>Кадры и <em>улики</em></h1>
+    <p>Портреты «Розыск», пара моментов из 3D-игры и одно сообщение, которое хочется сохранить. Нажми на картинку, чтобы открыть её целиком.</p>
+  </header>
+
+  <section class="grid" id="grid" aria-label="Фотографии">
+    <button class="shot" type="button" style="--i:0;--ac:#ffc27a;--glow:#ff9a5a" data-cap="Улика №1 · Розыск: Кирилл|Увереннее, чем в жизни. Подозрительно.">
+      <span class="ph"><img src="photos/1.jpg" alt="Старинный плакат «Розыск» с портретом Кирилла" loading="lazy"><span class="zoom" aria-hidden="true">＋</span></span>
+      <span class="cap"><b>Улика №1 · Розыск: Кирилл</b><span>Увереннее, чем в жизни. Подозрительно.</span></span>
+    </button>
+    <button class="shot" type="button" style="--i:1;--ac:#ffa9c4;--glow:#ff7fa6" data-cap="Улика №2 · Розыск: Люси|Преступление — чрезмерная красота. Суд принял решение единогласно.">
+      <span class="ph"><img src="photos/3.jpg" alt="Старинный плакат «Розыск» с портретом Люси" loading="lazy"><span class="zoom" aria-hidden="true">＋</span></span>
+      <span class="cap"><b>Улика №2 · Розыск: Люси</b><span>Преступление — чрезмерная красота. Суд принял решение единогласно.</span></span>
+    </button>
+    <button class="shot" type="button" style="--i:2;--ac:#9bd4f7;--glow:#6fb6ff" data-cap="Улика №3 · Сладких снов|Сладких снов, люблю тебя. — то самое сообщение.">
+      <span class="ph"><img src="photos/sweet.png" alt="Коллаж из переписки и совместных фото" loading="lazy"><span class="zoom" aria-hidden="true">＋</span></span>
+      <span class="cap"><b>Улика №3 · Сладких снов</b><span>«Сладких снов, люблю тебя». — то самое сообщение.</span></span>
+    </button>
+    <button class="shot" type="button" style="--i:3;--ac:#ffc27a;--glow:#ff9a5a" data-cap="Из 3D-игры · Лунный пруд|Финал: сердце из звёзд, лепестки на воде и один очень важный вопрос.">
+      <span class="ph"><img src="photos/game-pond.jpg" alt="Кадр из 3D-игры: Кирилл и Люси у Лунного пруда" loading="lazy"><span class="zoom" aria-hidden="true">＋</span></span>
+      <span class="cap"><b>Из 3D-игры · Лунный пруд</b><span>Финал: сердце из звёзд, лепестки на воде и один очень важный вопрос.</span></span>
+    </button>
+    <button class="shot" type="button" style="--i:4;--ac:#c9b6ff;--glow:#a98bff" data-cap="Из 3D-игры · Страж Пельмень|Рыцарь в серебристой броне. Пропускает только за шоколадку.">
+      <span class="ph"><img src="photos/game-pelmen.jpg" alt="Кадр из 3D-игры: Пельмень приветствует поднятым щитом" loading="lazy"><span class="zoom" aria-hidden="true">＋</span></span>
+      <span class="cap"><b>Из 3D-игры · Страж Пельмень</b><span>Рыцарь в серебристой броне. Пропускает только за шоколадку.</span></span>
+    </button>
+    <button class="shot" type="button" style="--i:5;--ac:#9bd4f7;--glow:#6fb6ff" data-cap="Из 3D-игры · Кирилл|Худи, шнурки, румянец — и та самая улыбка.">
+      <span class="ph"><img src="photos/game-kirill.jpg" alt="Кадр из 3D-игры: крупным планом Кирилл" loading="lazy"><span class="zoom" aria-hidden="true">＋</span></span>
+      <span class="cap"><b>Из 3D-игры · Кирилл</b><span>Худи, шнурки, румянец — и та самая улыбка.</span></span>
+    </button>
+  </section>
+
+  <aside class="secret">
+    <div class="lock" aria-hidden="true">🔒</div>
+    <div>
+      <h3>Секретное послание</h3>
+      <p>Оно спрятано в конце 3D-игры: дойди до Лунного пруда и ответь на один вопрос. Ну, или присмотрись к сердечку на главной.</p>
+    </div>
+    <a href="game.html">К 3D-игре <span aria-hidden="true">→</span></a>
+  </aside>
+
+  <footer>← <a href="index.html">На главную</a> · сделано с любовью · Кирилл</footer>
+</main>
+
+<div id="lb" hidden role="dialog" aria-modal="true" aria-label="Просмотр изображения">
+  <button id="lbClose" type="button" aria-label="Закрыть">✕</button>
+  <figure><img id="lbImg" alt=""><figcaption id="lbCap"></figcaption></figure>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  // звёзды на фоне
+  var cv = document.getElementById('sky'), cx = cv.getContext('2d'), W = 0, H = 0, DPR = 1, stars = [], lastT = 0;
+  var reduce = false;
+  try { reduce = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+  function resize() {
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    W = cv.width = Math.round(innerWidth * DPR); H = cv.height = Math.round(innerHeight * DPR);
+    cv.style.width = innerWidth + 'px'; cv.style.height = innerHeight + 'px';
+    stars = [];
+    var n = Math.max(50, Math.min(170, Math.round(innerWidth * innerHeight / 11000)));
+    for (var i = 0; i < n; i++) stars.push({ x: Math.random() * W, y: Math.random() * H, r: (0.35 + Math.random() * 1.2) * DPR, p: Math.random() * 6.28, s: 0.3 + Math.random() * 1.3, c: Math.random() < 0.72 ? '255,255,255' : (Math.random() < 0.5 ? '191,227,255' : '255,214,228') });
+  }
+  function draw(now) {
+    var t = now / 1000, dt = Math.min(0.05, lastT ? t - lastT : 0.016); lastT = t;
+    cx.clearRect(0, 0, W, H);
+    for (var i = 0; i < stars.length; i++) {
+      var s = stars[i], a = reduce ? 0.7 : 0.28 + 0.62 * (0.5 + 0.5 * Math.sin(t * s.s + s.p));
+      cx.fillStyle = 'rgba(' + s.c + ',' + a.toFixed(3) + ')';
+      cx.beginPath(); cx.arc(s.x, s.y, s.r, 0, 6.2832); cx.fill();
+    }
+    if (!reduce) requestAnimationFrame(draw);
+  }
+  resize(); addEventListener('resize', function () { resize(); if (reduce) draw(0); });
+  requestAnimationFrame(draw);
+
+  // лайтбокс
+  var lb = document.getElementById('lb'), lbImg = document.getElementById('lbImg'), lbCap = document.getElementById('lbCap'), lbClose = document.getElementById('lbClose');
+  var lastFocus = null;
+  function openLb(btn) {
+    var img = btn.querySelector('img');
+    var parts = (btn.getAttribute('data-cap') || '').split('|');
+    lbImg.src = img.currentSrc || img.src;
+    lbImg.alt = img.alt || '';
+    lbCap.innerHTML = '';
+    var b = document.createElement('b'); b.textContent = parts[0] || ''; lbCap.appendChild(b);
+    var s = document.createElement('span'); s.textContent = parts[1] || ''; lbCap.appendChild(s);
+    lb.hidden = false; document.body.style.overflow = 'hidden';
+    lastFocus = btn; lbClose.focus();
+  }
+  function closeLb() {
+    lb.hidden = true; document.body.style.overflow = ''; lbImg.removeAttribute('src');
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+  var shots = document.querySelectorAll('.shot');
+  for (var i = 0; i < shots.length; i++) shots[i].addEventListener('click', function () { openLb(this); });
+  lbClose.addEventListener('click', closeLb);
+  lb.addEventListener('click', function (e) { if (e.target === lb) closeLb(); });
+  addEventListener('keydown', function (e) { if (e.key === 'Escape' && !lb.hidden) closeLb(); });
+})();
+</script>
+</body>
+</html>

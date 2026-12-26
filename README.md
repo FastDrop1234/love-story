@@ -1,5 +1,10 @@
 # История любви
 
-Персональная 3D-история.
+Подарок для Люси: 3D-игра, новелла и галерея.
 
-Сайт: https://fastdrop1234.github.io/love-story/
+Открыть: https://fastdrop1234.github.io/love-story/
+
+- `game.html` — тёмная 3D-игра (ПК и телефон; читы на телефоне: `game.html#cheats`).
+- `novel.html` — светлая новелла.
+- `gallery.html` — галерея.
+- `secret.html` — секретное послание (QR-код показывается в финале 3D-игры).
