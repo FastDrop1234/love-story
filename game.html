@@ -3258,11 +3258,6 @@ $('qrZoomImg').src = QR_SECRET;
 $('qrZoom').addEventListener('click', closeQrZoom);
 function openQrZoom() { $('qrZoom').hidden = false; }
 function closeQrZoom() { $('qrZoom').hidden = true; }
-addInter(6.85, -39.55, 1.75, 'Погладить кота', () => {
-  catPetT = 1.8;
-  playSfx('purr');
-  say([{ t: 'Кот приоткрыл янтарные глаза и замурчал.' }, { who: 'K', t: 'Мур. Ты, наверное, тоже ждёшь Люси.' }]);
-});
 const doorI = addInter(6.8, -44.0, 2.5, 'Открыть дверь', () => {
   if (!has('blue')) return say([{ t: 'Голубая дверь. Заперта. Ключ явно где-то рядом.' }]);
   F.door = true;
