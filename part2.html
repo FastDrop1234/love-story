@@ -2200,7 +2200,9 @@ function updateAptFx(t, dt) {
     aptFx.clock.min.rotation.z = -((s % 3600) / 3600) * Math.PI * 2;
     aptFx.clock.hour.rotation.z = -(((s / 3600) % 12) / 12) * Math.PI * 2;
   }
-  if (aptFx.water) { aptFx.water.material.opacity = 0.62 + 0.05 * Math.sin(t * 1.3); aptFx.water.position.y = 0.524 + Math.sin(t * 0.9) * 0.003; }
+  if (aptFx.water) { aptFx.water.material.opacity = 0.6 + 0.05 * Math.sin(t * 1.3); aptFx.water.position.y = 0.4 + Math.sin(t * 0.9) * 0.003; }
+  if (aptFx.sinkWater) { aptFx.sinkWater.material.opacity = 0.58 + 0.06 * Math.sin(t * 1.7 + 0.8); aptFx.sinkWater.position.y = 0.855 + Math.sin(t * 1.2) * 0.002; }
+  if (aptFx.sinkWater2) { aptFx.sinkWater2.material.opacity = 0.58 + 0.06 * Math.sin(t * 1.5 + 2.1); aptFx.sinkWater2.position.y = 0.862 + Math.sin(t * 1.1 + 0.5) * 0.002; }
 }
 
 (function buildApartment() {
@@ -2632,22 +2634,41 @@ function updateAptFx(t, dt) {
     pot.add(mesh(new THREE.SphereGeometry(0.022, 6, 5), M('#2a2a30', { roughness: 0.5 }), 0, 0.16, 0));
     for (const sx of [-1, 1]) pot.add(mesh(new THREE.BoxGeometry(0.03, 0.02, 0.07), M('#2a2a30', { roughness: 0.5 }), sx * 0.115, 0.1, 0));
     scene.add(pot);
-    // столешница и нижние шкафы от плиты до конца (z -3.24..-0.85)
-    box(scene, 0.58, 0.84, 2.36, whiteCab, 4.11, 0.42, -2.04);
-    box(scene, 0.64, 0.06, 2.42, counterM, 4.08, 0.87, -2.04);
-    box(scene, 0.1, 0.09, 2.36, woodDk, 3.83, 0.045, -2.04);
+    // нижние шкафы и столешница с вырезом под чашу мойки
+    box(scene, 0.58, 0.84, 1.36, whiteCab, 4.11, 0.42, -2.54);     // корпус севернее мойки (z -3.22..-1.86)
+    box(scene, 0.58, 0.84, 0.38, whiteCab, 4.11, 0.42, -1.05);     // корпус южнее мойки (z -1.24..-0.86)
+    box(scene, 0.58, 0.77, 0.62, whiteCab, 4.11, 0.385, -1.55);    // тумба под чашей (до y 0.77)
+    box(scene, 0.64, 0.06, 1.39, counterM, 4.08, 0.87, -2.555);    // столешница север (z -3.25..-1.86)
+    box(scene, 0.64, 0.06, 0.40, counterM, 4.08, 0.87, -1.03);     // столешница юг (z -1.23..-0.83)
+    box(scene, 0.06, 0.06, 0.63, counterM, 4.37, 0.87, -1.55);     // полоса столешницы за мойкой у стены
+    box(scene, 0.1, 0.09, 1.36, woodDk, 3.83, 0.045, -2.54); box(scene, 0.1, 0.09, 0.38, woodDk, 3.83, 0.045, -1.05);
     for (const dz of [-2.93, -2.36, -1.79, -1.22]) {
       box(scene, 0.03, 0.62, 0.54, whiteCabDk, 3.815, 0.48, dz);
       box(scene, 0.02, 0.52, 0.44, whiteCab, 3.80, 0.48, dz);
       box(scene, 0.035, 0.09, 0.035, chrome, 3.79, 0.62, dz + 0.2);
     }
-    // эмалированная мойка и кран
-    box(scene, 0.56, 0.05, 0.62, M('#eef0f0', { roughness: 0.3 }), 4.02, 0.922, -1.55);
-    box(scene, 0.46, 0.02, 0.5, M('#9aa6b2', { metalness: 0.55, roughness: 0.35 }), 4.02, 0.936, -1.55);
-    box(scene, 0.05, 0.012, 0.04, M('#4a3a2c', { roughness: 0.8 }), 3.83, 0.952, -1.78);
-    cyl(scene, 0.022, 0.022, 0.24, chrome, 4.04, 1.06, -1.82, 8);
-    cyl(scene, 0.02, 0.02, 0.18, chrome, 4.04, 1.18, -1.74, 8, [Math.PI / 2, 0, 0]);
-    for (const sz of [-1, 1]) { const hnd = mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.025, 8), chrome, 4.04, 0.99, -1.82 + sz * 0.085); hnd.rotation.z = Math.PI / 2; scene.add(hnd); }
+    // эмалированная мойка с вырезом-чашей (врезана в столешницу) и краном
+    const sinkEn = M('#eef0f0', { roughness: 0.3 }), sinkIn = M('#f4f7f7', { roughness: 0.2 });
+    box(scene, 0.40, 0.03, 0.50, sinkIn, 4.07, 0.777, -1.55);              // дно чаши (0.762..0.792)
+    box(scene, 0.06, 0.115, 0.62, sinkEn, 3.87, 0.8375, -1.55);            // западная стенка (3.84..3.90)
+    box(scene, 0.06, 0.115, 0.62, sinkEn, 4.27, 0.8375, -1.55);            // восточная стенка (4.24..4.30)
+    box(scene, 0.34, 0.115, 0.06, sinkEn, 4.07, 0.8375, -1.83);            // северная стенка (z -1.86..-1.80)
+    box(scene, 0.34, 0.115, 0.06, sinkEn, 4.07, 0.8375, -1.27);            // южная стенка (z -1.30..-1.24)
+    // бортик мойки поверх столешницы
+    box(scene, 0.14, 0.03, 0.66, sinkEn, 3.83, 0.912, -1.55);
+    box(scene, 0.10, 0.03, 0.66, sinkEn, 4.29, 0.912, -1.55);
+    box(scene, 0.34, 0.03, 0.08, sinkEn, 4.07, 0.912, -1.84);
+    box(scene, 0.34, 0.03, 0.08, sinkEn, 4.07, 0.912, -1.26);
+    box(scene, 0.04, 0.012, 0.05, M('#4a3a2c', { roughness: 0.8 }), 3.84, 0.93, -1.74); // скол эмали
+    // слив и вода в чаше
+    cyl(scene, 0.03, 0.03, 0.01, M('#8a949a', { metalness: 0.7, roughness: 0.3 }), 4.07, 0.795, -1.55, 10);
+    cyl(scene, 0.01, 0.01, 0.012, M('#2a2e32', { roughness: 0.5 }), 4.07, 0.797, -1.55, 6);
+    const kwtr = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.50), new THREE.MeshStandardMaterial({ color: '#8fc4de', roughness: 0.1, metalness: 0.25, transparent: true, opacity: 0.6, depthWrite: false })); kwtr.rotation.x = -Math.PI / 2; kwtr.position.set(4.07, 0.862, -1.55); scene.add(kwtr); aptFx.sinkWater2 = kwtr;
+    // кран-смеситель
+    cyl(scene, 0.022, 0.022, 0.25, chrome, 4.07, 1.045, -1.84, 8);
+    cyl(scene, 0.02, 0.02, 0.18, chrome, 4.07, 1.17, -1.76, 8, [Math.PI / 2, 0, 0]);
+    cyl(scene, 0.013, 0.013, 0.05, chrome, 4.07, 1.145, -1.67, 6);
+    for (const sx of [-1, 1]) { const hnd = mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.03, 8), chrome, 4.07 + sx * 0.1, 0.945, -1.84); scene.add(hnd); }
     // средство для посуды и губка
     const soapG = new THREE.Group(); soapG.position.set(4.27, 0.9, -1.14);
     soapG.add(mesh(new THREE.CylinderGeometry(0.035, 0.045, 0.17, 9), M('#2f7ab0', { roughness: 0.5 }), 0, 0.085, 0));
@@ -2791,28 +2812,64 @@ function updateAptFx(t, dt) {
   }
 
   // ============ ВАННАЯ (x 2.2..4.4, z -0.6..2.2) ============
-  // чугунная ванна вдоль восточной стены
+  // чугунная ванна вдоль восточной стены — с полостью-чашей и водой внутри
   {
-    box(scene, 0.82, 0.52, 2.16, M('#e9edee', { roughness: 0.3 }), 3.95, 0.27, 0.75);
-    box(scene, 0.86, 0.06, 2.2, M('#f2f4f4', { roughness: 0.25 }), 3.95, 0.55, 0.75);
-    for (const [zz, yy, r] of [[0.1, 0.581, 0.05], [1.4, 0.581, 0.03], [-0.1, 0.3, 0.04]]) { const ch = mesh(new THREE.CircleGeometry(r, 8), M('#6a5646', { roughness: 0.8 }), 3.52, yy, zz); ch.rotation.y = -Math.PI / 2; scene.add(ch); }
-    for (const [dx, dz] of [[-0.32, -0.9], [0.32, -0.9], [-0.32, 0.9], [0.32, 0.9]]) { const ft = mesh(new THREE.SphereGeometry(0.05, 7, 5), M('#3a3a40', { metalness: 0.4, roughness: 0.5 }), 3.95 + dx, 0.04, 0.75 + dz); scene.add(ft); }
-    const water = new THREE.Mesh(new THREE.PlaneGeometry(0.64, 1.9), new THREE.MeshStandardMaterial({ color: '#8fc4de', roughness: 0.12, metalness: 0.25, transparent: true, opacity: 0.66 })); water.rotation.x = -Math.PI / 2; water.position.set(3.95, 0.524, 0.75); scene.add(water); aptFx.water = water;
+    const enamel = M('#e8ecee', { roughness: 0.3 }), rimEn = M('#f4f6f6', { roughness: 0.22 });
+    // дно-основание
+    box(scene, 0.82, 0.16, 2.16, enamel, 3.96, 0.08, 0.75);
+    // стенки ванны (толщина 0.085) — внутри образуется вырез 0.65×1.99
+    box(scene, 0.085, 0.4, 2.16, enamel, 3.5925, 0.36, 0.75);
+    box(scene, 0.085, 0.4, 2.16, enamel, 4.3275, 0.36, 0.75);
+    box(scene, 0.65, 0.4, 0.085, enamel, 3.96, 0.36, -0.2875);
+    box(scene, 0.65, 0.4, 0.085, enamel, 3.96, 0.36, 1.7875);
+    // бортик
+    box(scene, 0.14, 0.03, 2.2, rimEn, 3.585, 0.575, 0.75); box(scene, 0.14, 0.03, 2.2, rimEn, 4.335, 0.575, 0.75);
+    box(scene, 0.62, 0.03, 0.14, rimEn, 3.96, 0.575, -0.28); box(scene, 0.62, 0.03, 0.14, rimEn, 3.96, 0.575, 1.78);
+    // сколы эмали на внешней стороне
+    for (const [zz, yy, r] of [[0.1, 0.34, 0.05], [1.4, 0.36, 0.03], [-0.06, 0.3, 0.04]]) { const ch = mesh(new THREE.CircleGeometry(r, 8), M('#6a5646', { roughness: 0.8 }), 3.541, yy, zz); ch.rotation.y = -Math.PI / 2; scene.add(ch); }
+    // ножки-шары
+    for (const [dx, dz] of [[-0.32, -0.9], [0.32, -0.9], [-0.32, 0.9], [0.32, 0.9]]) { const ft = mesh(new THREE.SphereGeometry(0.05, 7, 5), M('#3a3a40', { metalness: 0.4, roughness: 0.5 }), 3.96 + dx, 0.04, 0.75 + dz); scene.add(ft); }
+    // слив на дне чаши и перелив на торце
+    cyl(scene, 0.038, 0.038, 0.012, M('#8a949a', { metalness: 0.7, roughness: 0.3 }), 3.96, 0.171, 1.52, 10);
+    cyl(scene, 0.012, 0.012, 0.014, M('#2a2e32', { roughness: 0.5 }), 3.96, 0.173, 1.52, 8);
+    const ov = mesh(new THREE.CircleGeometry(0.03, 10), M('#2a2e32', { roughness: 0.5 }), 3.96, 0.46, -0.241); scene.add(ov);
+    // вода в чаше (ниже бортика)
+    const water = new THREE.Mesh(new THREE.PlaneGeometry(0.64, 1.96), new THREE.MeshStandardMaterial({ color: '#8fc4de', roughness: 0.1, metalness: 0.25, transparent: true, opacity: 0.62, depthWrite: false })); water.rotation.x = -Math.PI / 2; water.position.set(3.96, 0.4, 0.75); scene.add(water); aptFx.water = water;
     addSolid(3.55, 4.4, -0.35, 1.85);
     // смеситель и шланг душа
     const chrome = M('#b8c2cc', { metalness: 0.75, roughness: 0.28 });
     cyl(scene, 0.022, 0.022, 0.2, chrome, 3.95, 0.68, -0.28, 6);
     cyl(scene, 0.02, 0.02, 0.16, chrome, 3.95, 0.78, -0.2, 6, [Math.PI / 2, 0, 0]);
     for (const sx of [-1, 1]) { const kn = mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.04, 8), M('#d8d2c0', { roughness: 0.35 }), 3.95 + sx * 0.11, 0.63, -0.28); scene.add(kn); }
-    const hose = mesh(new THREE.TorusGeometry(0.16, 0.012, 5, 12, Math.PI * 1.2), M('#c4cad2', { metalness: 0.5, roughness: 0.35 }), 4.25, 0.86, -0.25); hose.rotation.set(Math.PI / 2, 0, 0.4); scene.add(hose);
+    const hose = mesh(new THREE.TorusGeometry(0.16, 0.012, 5, 12, Math.PI * 1.2), M('#c4cad2', { metalness: 0.5, roughness: 0.35 }), 4.24, 0.86, -0.25); hose.rotation.set(Math.PI / 2, 0, 0.4); scene.add(hose);
   }
-  // раковина на северной стене + зеркало в металлической оправе + полочка
+  // раковина на северной стене (с вырезом-чашей и водой) + зеркало в металлической оправе + полочка
   {
-    box(scene, 0.56, 0.18, 0.44, M('#eef1f2', { roughness: 0.35 }), 2.88, 0.82, -0.34);
-    cyl(scene, 0.05, 0.06, 0.56, M('#e8ecee', { roughness: 0.4 }), 2.88, 0.4, -0.42, 8);
+    const chin = M('#eef2f3', { roughness: 0.3 }), cRim = M('#f4f7f8', { roughness: 0.2 });
+    // поддон-основание (0.695..0.775) и стенки чаши (0.775..0.90)
+    box(scene, 0.56, 0.08, 0.44, chin, 2.88, 0.735, -0.34);
+    box(scene, 0.055, 0.125, 0.44, chin, 2.6275, 0.8375, -0.34);
+    box(scene, 0.055, 0.125, 0.44, chin, 3.1325, 0.8375, -0.34);
+    box(scene, 0.45, 0.125, 0.055, chin, 2.88, 0.8375, -0.5325);
+    box(scene, 0.45, 0.125, 0.055, chin, 2.88, 0.8375, -0.1475);
+    // бортик-ободок
+    box(scene, 0.075, 0.02, 0.47, cRim, 2.6125, 0.91, -0.34);
+    box(scene, 0.075, 0.02, 0.47, cRim, 3.1475, 0.91, -0.34);
+    box(scene, 0.40, 0.02, 0.085, cRim, 2.88, 0.91, -0.5425);
+    box(scene, 0.40, 0.02, 0.085, cRim, 2.88, 0.91, -0.1375);
+    // слив
+    cyl(scene, 0.024, 0.024, 0.01, M('#8a949a', { metalness: 0.7, roughness: 0.3 }), 2.88, 0.779, -0.34, 10);
+    cyl(scene, 0.007, 0.007, 0.012, M('#2a2e32', { roughness: 0.5 }), 2.88, 0.781, -0.34, 6);
+    // вода в чаше
+    const sw = new THREE.Mesh(new THREE.PlaneGeometry(0.44, 0.32), new THREE.MeshStandardMaterial({ color: '#8fc4de', roughness: 0.1, metalness: 0.25, transparent: true, opacity: 0.6, depthWrite: false })); sw.rotation.x = -Math.PI / 2; sw.position.set(2.88, 0.855, -0.34); scene.add(sw); aptFx.sinkWater = sw;
+    // пьедестал
+    cyl(scene, 0.075, 0.095, 0.70, chin, 2.88, 0.35, -0.42, 10);
+    // смеситель с изливом
     const chrome = M('#b8c2cc', { metalness: 0.75, roughness: 0.28 });
-    cyl(scene, 0.016, 0.016, 0.18, chrome, 2.88, 0.97, -0.44, 6);
-    cyl(scene, 0.014, 0.014, 0.13, chrome, 2.88, 1.05, -0.38, 6, [Math.PI / 2, 0, 0]);
+    cyl(scene, 0.016, 0.016, 0.17, chrome, 2.88, 1.0, -0.522, 6);
+    cyl(scene, 0.014, 0.014, 0.16, chrome, 2.88, 1.085, -0.45, 6, [Math.PI / 2, 0, 0]);
+    cyl(scene, 0.011, 0.011, 0.05, chrome, 2.88, 1.06, -0.375, 6);
+    for (const sx of [-1, 1]) { const th = mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.03, 8), M('#d8d2c0', { roughness: 0.35 }), 2.88 + sx * 0.1, 0.935, -0.52); scene.add(th); }
     const mirP = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.64), new THREE.MeshStandardMaterial({ color: '#b6d2e2', metalness: 0.8, roughness: 0.1 })); mirP.position.set(2.88, 1.62, -0.575); scene.add(mirP);
     const mf = M('#8a929c', { metalness: 0.7, roughness: 0.3 });
     box(scene, 0.56, 0.035, 0.035, mf, 2.88, 1.96, -0.565); box(scene, 0.56, 0.035, 0.035, mf, 2.88, 1.28, -0.565);
