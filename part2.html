@@ -1709,16 +1709,79 @@ TEX.wallHall = canvasTex(64, 64, g => {
   for (let i = 0; i < 10; i++) { g.fillStyle = r() < 0.5 ? 'rgba(70,46,26,.07)' : 'rgba(250,235,205,.07)'; g.beginPath(); g.ellipse(r() * 64, r() * 64, 7 + r() * 12, 4 + r() * 9, r() * 3, 0, 6.3); g.fill(); }
 });
 
-// --- стены кухни (побелка/масляная краска pale yellow) ---
-TEX.wallKitchen = canvasTex(64, 64, g => {
-  g.fillStyle = '#d9c58a'; g.fillRect(0, 0, 64, 64);
-  for (let y = 0; y < 64; y += 16) for (let x = 0; x < 64; x += 16) {
-    g.fillStyle = 'rgba(255,246,214,.30)'; g.fillRect(x + 2, y + 2, 5, 5);
-    g.fillStyle = 'rgba(160,124,70,.2)'; g.fillRect(x + 10, y + 9, 3, 3);
-    g.strokeStyle = 'rgba(150,116,60,.22)'; g.lineWidth = 0.7; g.strokeRect(x + 0.4, y + 0.4, 15.2, 15.2);
-  }
+// --- стены кухни: обои в осенние листья (как в референсе) ---
+TEX.wallKitchen = canvasTex(96, 96, g => {
+  g.fillStyle = '#cdbb97'; g.fillRect(0, 0, 96, 96);
   const r = seeded(83);
-  for (let i = 0; i < 12; i++) { g.fillStyle = r() < 0.5 ? 'rgba(120,86,40,.07)' : 'rgba(255,250,230,.08)'; g.beginPath(); g.ellipse(r() * 64, r() * 64, 5 + r() * 12, 3 + r() * 8, r() * 3, 0, 6.3); g.fill(); }
+  for (let x = 0; x < 96; x += 8) { g.fillStyle = 'rgba(255,244,220,.10)'; g.fillRect(x, 0, 2, 96); g.fillStyle = 'rgba(140,110,70,.08)'; g.fillRect(x + 5, 0, 1, 96); }
+  for (let i = 0; i < 260; i++) { g.fillStyle = r() < 0.5 ? 'rgba(255,246,228,.10)' : 'rgba(120,94,60,.08)'; g.fillRect(r() * 96, r() * 96, 1.4, 1.4); }
+  const leaf = (cx, cy, s, rot, col, col2) => {
+    g.save(); g.translate(cx, cy); g.rotate(rot); g.scale(s, s);
+    g.fillStyle = col;
+    const lobes = [[0, -9, 3.2, 9], [-6.2, -4.6, 2.7, 7], [6.2, -4.6, 2.7, 7], [-8, 1.6, 2.2, 5.6], [8, 1.6, 2.2, 5.6]];
+    for (const [lx, ly, lw, ll] of lobes) { g.save(); g.translate(lx, ly); g.rotate(Math.atan2(lx, -ly)); g.beginPath(); g.moveTo(0, -ll * 0.55); g.quadraticCurveTo(lw, -ll * 0.2, lw * 0.75, ll * 0.15); g.lineTo(lw * 0.35, ll * 0.1); g.lineTo(lw * 0.55, ll * 0.55); g.lineTo(0, ll * 0.35); g.lineTo(-lw * 0.55, ll * 0.55); g.lineTo(-lw * 0.35, ll * 0.1); g.lineTo(-lw * 0.75, ll * 0.15); g.quadraticCurveTo(-lw, -ll * 0.2, 0, -ll * 0.55); g.closePath(); g.fill(); g.restore(); }
+    g.fillStyle = col2; g.beginPath(); g.arc(0, -1, 2.4, 0, 6.3); g.fill();
+    g.strokeStyle = col; g.lineWidth = 1; g.beginPath(); g.moveTo(0, 4); g.lineTo(0, 13); g.stroke();
+    g.strokeStyle = 'rgba(40,16,12,.3)'; g.lineWidth = 0.5;
+    for (const [lx, ly] of [[0, -9], [-6, -4.4], [6, -4.4], [-7.6, 1.6], [7.6, 1.6]]) { g.beginPath(); g.moveTo(0, 3); g.lineTo(lx * 0.8, ly * 0.9); g.stroke(); }
+    g.restore();
+  };
+  const leafCols = [['#8a3a30', '#b05a3a'], ['#6e3a3a', '#8a4a44'], ['#9a5a34', '#b87a44'], ['#7a4436', '#96604a']];
+  const spots = [[16, 16, 1.1, 0.35], [60, 12, 0.95, -0.5], [40, 40, 1.2, 0.75], [80, 46, 0.95, -0.25], [18, 64, 1.0, -0.7], [58, 78, 1.1, 0.5], [82, 82, 0.85, 0.15]];
+  spots.forEach((sp, i) => { const c = leafCols[i % leafCols.length]; leaf(sp[0], sp[1], sp[2], sp[3], c[0], c[1]); });
+  for (let i = 0; i < 8; i++) { g.fillStyle = r() < 0.5 ? 'rgba(80,58,34,.06)' : 'rgba(255,246,224,.07)'; g.beginPath(); g.ellipse(r() * 96, r() * 96, 7 + r() * 12, 4 + r() * 8, r() * 3, 0, 6.3); g.fill(); }
+});
+
+// --- кухонный фартук: белая квадратная плитка ---
+TEX.kitchenTile = canvasTex(64, 64, g => {
+  g.fillStyle = '#8f8a80'; g.fillRect(0, 0, 64, 64);
+  const r = seeded(107);
+  for (let row = 0; row < 4; row++) for (let col = 0; col < 4; col++) {
+    const x = col * 16, y = row * 16;
+    const tone = ['#e6e2d6', '#dfdacd', '#eae6dc', '#d9d4c6'][Math.floor(r() * 4)];
+    g.fillStyle = tone; g.fillRect(x + 1, y + 1, 14, 14);
+    g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(x + 1.5, y + 1.5, 13, 1.6);
+    g.fillStyle = 'rgba(90,86,76,.18)'; g.fillRect(x + 1, y + 13.2, 14, 1.8);
+    if (r() < 0.12) { g.strokeStyle = 'rgba(90,88,80,.55)'; g.lineWidth = 0.5; g.beginPath(); g.moveTo(x + 2 + r() * 8, y + 1); g.lineTo(x + 4 + r() * 9, y + 15); g.stroke(); }
+    if (r() < 0.2) { g.fillStyle = 'rgba(120,110,90,.14)'; g.beginPath(); g.ellipse(x + 4 + r() * 8, y + 4 + r() * 8, 2 + r() * 3, 1.4 + r() * 2, r() * 3, 0, 6.3); g.fill(); }
+  }
+});
+
+// --- вид из кухонного окна во двор (ночь, хрущёвки, фонарь, деревья) ---
+TEX.yardView = canvasTex(96, 74, g => {
+  const sky = g.createLinearGradient(0, 0, 0, 74); sky.addColorStop(0, '#101c38'); sky.addColorStop(0.55, '#1c2c4e'); sky.addColorStop(0.8, '#2c3c5c');
+  g.fillStyle = sky; g.fillRect(0, 0, 96, 74);
+  g.fillStyle = '#e9efff'; g.beginPath(); g.arc(78, 12, 4.2, 0, 6.3); g.fill();
+  g.fillStyle = 'rgba(233,239,255,.85)'; for (const [sx, sy, sr] of [[12, 6, 0.6], [28, 14, 0.5], [48, 5, 0.7], [62, 16, 0.5], [88, 24, 0.55], [36, 9, 0.45]]) { g.beginPath(); g.arc(sx, sy, sr, 0, 6.3); g.fill(); }
+  const bld = (bx, by, bw, bh, cols, rows, litP) => {
+    g.fillStyle = '#1b2740'; g.fillRect(bx, by, bw, bh);
+    g.fillStyle = '#131c30'; g.fillRect(bx, by, bw, 2);
+    const cw = bw / cols, rh = (bh - 4) / rows;
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+      const wx = bx + c * cw + cw * 0.24, wy = by + 4 + r * rh + rh * 0.22, ww = cw * 0.52, wh = rh * 0.52;
+      const rnd = Math.abs(Math.sin((r * 7.3 + c * 3.1 + bx * 0.7) * 12.9898)) % 1;
+      if (rnd < litP) { g.fillStyle = rnd < litP * 0.6 ? '#ffd88e' : '#f2bf6a'; g.fillRect(wx, wy, ww, wh); g.fillStyle = 'rgba(60,40,20,.35)'; g.fillRect(wx + ww / 2 - 0.4, wy, 0.8, wh); }
+      else { g.fillStyle = rnd < litP + 0.25 ? '#2c3f63' : '#0d1526'; g.fillRect(wx, wy, ww, wh); }
+    }
+  };
+  bld(4, 22, 52, 40, 7, 4, 0.42);
+  bld(62, 30, 30, 32, 4, 3, 0.3);
+  g.fillStyle = '#0d1420'; g.fillRect(0, 60, 96, 14);
+  // фонарь во дворе
+  g.strokeStyle = '#0a1018'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(34, 62); g.lineTo(34, 42); g.stroke();
+  const lampGlow = g.createRadialGradient(34, 41, 0, 34, 41, 15); lampGlow.addColorStop(0, 'rgba(255,216,142,.55)'); lampGlow.addColorStop(1, 'rgba(255,216,142,0)'); g.fillStyle = lampGlow; g.fillRect(18, 25, 32, 32);
+  g.fillStyle = '#ffd88e'; g.beginPath(); g.arc(34, 41, 2.2, 0, 6.3); g.fill();
+  // деревья
+  const tree = (tx, ty, s) => {
+    g.fillStyle = '#0c1412';
+    for (const [dx, dy, r] of [[0, 0, 9], [-7, 4, 6.5], [7, 3, 7], [-2, -6, 6.5], [6, -5, 5.5], [-8, -3, 5]]) { g.beginPath(); g.arc(tx + dx * s, ty + dy * s, r * s, 0, 6.3); g.fill(); }
+    g.strokeStyle = '#0a1014'; g.lineWidth = 2.2 * s; g.beginPath(); g.moveTo(tx, ty + 5); g.lineTo(tx, 62); g.stroke();
+  };
+  tree(84, 46, 1.05); tree(72, 54, 0.7);
+  // блики на стекле
+  g.fillStyle = 'rgba(190,215,255,.06)'; g.beginPath(); g.moveTo(10, 0); g.lineTo(30, 0); g.lineTo(6, 74); g.lineTo(-6, 74); g.closePath(); g.fill();
+  g.fillStyle = 'rgba(190,215,255,.045)'; g.beginPath(); g.moveTo(44, 0); g.lineTo(52, 0); g.lineTo(28, 74); g.lineTo(20, 74); g.closePath(); g.fill();
+  g.strokeStyle = 'rgba(8,12,22,.9)'; g.lineWidth = 2.4; g.strokeRect(1.2, 1.2, 93.6, 71.6);
 });
 
 // --- ванная: мелкая сине-белая плитка с каплями ---
@@ -2455,106 +2518,186 @@ function updateAptFx(t, dt) {
   }
 
   // ============ КУХНЯ 5,5 м² (x -0.8..4.4, z -5..-0.6) ============
-  // окно на северной стене
+  // окно на северной стене — вид во двор (хрущёвки, фонарь, деревья, луна)
   {
     const kx = 1.5, kw = 1.8;
-    const glass = new THREE.Mesh(new THREE.PlaneGeometry(kw, 1.4), new THREE.MeshBasicMaterial({ color: '#0e1c38' })); glass.position.set(kx, 1.65, Z0 + 0.015); scene.add(glass); aptDoorGlass.push(glass);
+    const glass = new THREE.Mesh(new THREE.PlaneGeometry(kw, 1.4), new THREE.MeshBasicMaterial({ map: TEX.yardView })); glass.position.set(kx, 1.65, Z0 + 0.015); scene.add(glass); aptDoorGlass.push(glass);
     const wf = M('#ddd4c0', { roughness: 0.75 });
     box(scene, kw + 0.12, 0.1, 0.1, wf, kx, 2.4, Z0 + 0.06); box(scene, kw + 0.12, 0.1, 0.1, wf, kx, 0.92, Z0 + 0.06);
     box(scene, 0.1, 1.5, 0.1, wf, kx - kw / 2 - 0.02, 1.65, Z0 + 0.06); box(scene, 0.1, 1.5, 0.1, wf, kx + kw / 2 + 0.02, 1.65, Z0 + 0.06);
     box(scene, 0.07, 1.42, 0.08, wf, kx, 1.65, Z0 + 0.07);
+    box(scene, kw, 0.05, 0.075, wf, kx, 1.68, Z0 + 0.07);
+    for (const sx of [-1, 1]) box(scene, 0.028, 0.12, 0.035, M('#9aa0a8', { metalness: 0.6, roughness: 0.4 }), kx + sx * 0.1, 1.56, Z0 + 0.115);
     box(scene, kw + 0.2, 0.055, 0.32, wf, kx, 0.875, Z0 + 0.19);
-    const kcurM = M('#d8c8a4', { roughness: 0.95 });
+    const kcurM = M('#b9a482', { roughness: 0.95 });
     box(scene, 0.34, 0.95, 0.09, kcurM, kx - kw / 2 - 0.08, 1.95, Z0 + 0.14); box(scene, 0.34, 0.95, 0.09, kcurM, kx + kw / 2 + 0.08, 1.95, Z0 + 0.14);
     const klt = TEX.lace.clone(); klt.needsUpdate = true; klt.wrapS = klt.wrapT = THREE.RepeatWrapping; klt.repeat.set(2.6, 1.35);
-    const klac = new THREE.Mesh(new THREE.PlaneGeometry(kw - 0.1, 1.46), new THREE.MeshBasicMaterial({ map: klt, transparent: true, opacity: 0.92, side: THREE.DoubleSide, depthWrite: false })); klac.position.set(kx, 1.62, Z0 + 0.12); scene.add(klac);
-    const moon = new THREE.Mesh(new THREE.CircleGeometry(0.075, 12), new THREE.MeshBasicMaterial({ color: '#e6eeff' })); moon.position.set(kx - 0.45, 2.0, Z0 + 0.03); scene.add(moon);
-    glowSprite('#9fc0ff', 0.48, 0.28, kx - 0.45, 2.0, Z0 + 0.05);
+    const klac = new THREE.Mesh(new THREE.PlaneGeometry(kw - 0.1, 1.46), new THREE.MeshBasicMaterial({ map: klt, transparent: true, opacity: 0.8, side: THREE.DoubleSide, depthWrite: false })); klac.position.set(kx, 1.62, Z0 + 0.12); scene.add(klac);
+    // на подоконнике: банка с крупой и кружка
+    const sillY = 0.905;
+    cyl(scene, 0.048, 0.048, 0.13, new THREE.MeshStandardMaterial({ color: '#cfe0e6', roughness: 0.15, transparent: true, opacity: 0.5 }), 0.86, sillY + 0.065, Z0 + 0.24, 10);
+    cyl(scene, 0.04, 0.04, 0.085, M('#c9b278', { roughness: 0.9 }), 0.86, sillY + 0.045, Z0 + 0.24, 10);
+    cyl(scene, 0.05, 0.05, 0.025, M('#d9a43c', { roughness: 0.5 }), 0.86, sillY + 0.14, Z0 + 0.24, 10);
+    cyl(scene, 0.036, 0.03, 0.08, M('#e8e4da', { roughness: 0.45 }), 2.16, sillY + 0.04, Z0 + 0.25, 9);
   }
-  // холодильник «ЗИЛ» (северо-западный угол)
+  // чугунная батарея под окном и трубы к ней
   {
-    box(scene, 0.68, 1.62, 0.68, M('#e3dcc8', { roughness: 0.5 }), -0.36, 0.81, -4.45);
-    box(scene, 0.7, 0.035, 0.7, M('#bdb5a0', { roughness: 0.5 }), -0.36, 1.08, -4.45);
-    for (const yy of [1.32, 0.72]) box(scene, 0.035, 0.24, 0.05, M('#9aa0a8', { metalness: 0.75, roughness: 0.3 }), 0.01, yy, -4.3);
-    box(scene, 0.035, 0.3, 0.16, stdMat({ map: TEX.tablecloth, roughness: 0.95 }), 0.02, 1.16, -4.28);
-    const plate = new THREE.Mesh(new THREE.PlaneGeometry(0.16, 0.05), new THREE.MeshBasicMaterial({ map: textTex('ЗИЛ', { w: 64, h: 20, size: 12, color: '#8a8f98', bold: true }), transparent: true })); plate.position.set(0.0, 1.42, -4.45); plate.rotation.y = Math.PI / 2; scene.add(plate);
+    const radM = M('#e4e0d4', { roughness: 0.45 }), pipeM = M('#cfc7b2', { metalness: 0.35, roughness: 0.45 }), brassM = M('#b08a4a', { metalness: 0.6, roughness: 0.35 });
+    const rx0 = 0.86, rz = -4.8, rn = 11, rdx = 0.118;
+    for (let i = 0; i < rn; i++) {
+      const sx = rx0 + i * rdx;
+      const sec = mesh(new THREE.CapsuleGeometry(0.052, 0.4, 4, 8), radM, sx, 0.6, rz); sec.scale.set(0.92, 1, 0.62); scene.add(sec);
+      box(scene, 0.022, 0.46, 0.1, radM, sx, 0.6, rz);
+    }
+    const rcx = rx0 + (rn - 1) * rdx / 2;
+    cyl(scene, 0.032, 0.032, rn * rdx + 0.08, radM, rcx, 0.852, rz, 8, [0, 0, Math.PI / 2]);
+    cyl(scene, 0.032, 0.032, rn * rdx + 0.08, radM, rcx, 0.348, rz, 8, [0, 0, Math.PI / 2]);
+    for (const bx of [rx0 + 0.06, rx0 + (rn - 1) * rdx - 0.06]) box(scene, 0.03, 0.03, 0.22, M('#8a8f98', { metalness: 0.5, roughness: 0.5 }), bx, 0.22, rz - 0.03);
+    // стояк от пола до потолка у окна
+    cyl(scene, 0.028, 0.028, 2.72, pipeM, 0.6, 1.36, -4.86, 8);
+    for (const cy of [0.6, 1.85, 2.6]) cyl(scene, 0.035, 0.035, 0.05, M('#b8b09a', { metalness: 0.4, roughness: 0.4 }), 0.6, cy, -4.86, 8);
+    // подводка к верхнему коллектору + вентиль
+    cyl(scene, 0.026, 0.026, 0.34, pipeM, 0.75, 0.855, -4.84, 8, [0, 0, Math.PI / 2]);
+    const tee1 = mesh(new THREE.SphereGeometry(0.04, 8, 6), pipeM, 0.6, 0.855, -4.86); scene.add(tee1);
+    const valve = mesh(new THREE.TorusGeometry(0.05, 0.013, 6, 12), brassM, 0.77, 0.855, -4.78); scene.add(valve);
+    cyl(scene, 0.01, 0.01, 0.07, brassM, 0.77, 0.855, -4.81, 6, [Math.PI / 2, 0, 0]);
+    // обратка: от нижнего коллектора вниз
+    cyl(scene, 0.026, 0.026, 0.28, pipeM, 0.74, 0.348, -4.84, 8, [0, 0, Math.PI / 2]);
+    const tee2 = mesh(new THREE.SphereGeometry(0.036, 8, 6), pipeM, 0.6, 0.348, -4.86); scene.add(tee2);
+    cyl(scene, 0.024, 0.024, 0.34, pipeM, 0.53, 0.175, -4.86, 8);
+    const el2 = mesh(new THREE.SphereGeometry(0.032, 7, 5), pipeM, 0.56, 0.03, -4.86); scene.add(el2);
+  }
+  // холодильник «ЗИЛ» (северо-западный угол, слева от окна)
+  {
+    const fr = M('#e6e0cf', { roughness: 0.45 }), frDk = M('#c2bba6', { roughness: 0.5 }), chrome = M('#9aa0a8', { metalness: 0.75, roughness: 0.3 });
+    box(scene, 0.7, 1.68, 0.7, fr, -0.36, 0.84, -4.44);
+    box(scene, 0.72, 0.035, 0.72, frDk, -0.36, 1.12, -4.44);
+    box(scene, 0.7, 0.02, 0.7, M('#8a8372', { roughness: 0.6 }), -0.36, 0.06, -4.44);
+    for (const yy of [1.38, 0.78]) box(scene, 0.035, 0.24, 0.05, chrome, 0.02, yy, -4.28);
+    const plate = new THREE.Mesh(new THREE.PlaneGeometry(0.16, 0.05), new THREE.MeshBasicMaterial({ map: textTex('ЗИЛ', { w: 64, h: 20, size: 12, color: '#8a8f98', bold: true }), transparent: true })); plate.position.set(0.0, 1.46, -4.44); plate.rotation.y = Math.PI / 2; scene.add(plate);
     addSolid(-0.72, 0.0, -4.8, -4.1);
   }
-  // кухонный гарнитур с облупившейся краской, плита, мойка
+  // кухонный гарнитур: шкафы, ОТДЕЛЬНО стоящая плита с духовкой, мойка с краном, плитка-фартук
   {
-    const peelMat = stdMat({ map: (() => { const t = TEX.peel.clone(); t.needsUpdate = true; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1.6, 1); return t; })(), roughness: 0.85 });
-    const peelMat2 = stdMat({ map: (() => { const t = TEX.peel.clone(); t.needsUpdate = true; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1.3, 1); return t; })(), roughness: 0.85 });
-    box(scene, 0.58, 0.84, 3.82, M('#b9a37c', { roughness: 0.85 }), 4.1, 0.42, -2.8);
-    box(scene, 0.64, 0.06, 3.9, M('#6a4a2e', { roughness: 0.65 }), 4.08, 0.87, -2.8);
-    box(scene, 0.06, 0.1, 3.9, M('#3f2c1c', { roughness: 0.85 }), 3.82, 0.05, -2.8);
+    const whiteCab = M('#e2dccc', { roughness: 0.55 }), whiteCabDk = M('#cfc8b4', { roughness: 0.62 });
+    const woodCab = M('#6a4526', { roughness: 0.72 }), woodDoor = M('#7c5230', { roughness: 0.68 }), woodDk = M('#4a3018', { roughness: 0.75 });
+    const chrome = M('#b8bcc4', { metalness: 0.75, roughness: 0.28 });
+    const counterM = M('#d6cdb8', { roughness: 0.42 });
     addSolid(3.74, 4.4, -4.75, -0.85);
-    for (const zz of [-4.36, -2.84, -2.08, -1.32]) {
-      box(scene, 0.03, 0.64, 0.68, peelMat, 3.8, 0.48, zz);
-      box(scene, 0.035, 0.1, 0.035, M('#5a4530', { roughness: 0.5 }), 3.78, 0.62, zz + 0.26);
-    }
-    // навесные шкафчики
-    box(scene, 0.36, 0.74, 2.6, M('#c4b48e', { roughness: 0.85 }), 4.2, 1.98, -2.7);
-    for (const zz of [-3.66, -3.0, -2.34, -1.68]) { box(scene, 0.03, 0.62, 0.56, peelMat2, 4.01, 1.98, zz); box(scene, 0.035, 0.1, 0.04, M('#5a4530', { roughness: 0.5 }), 3.99, 1.98, zz + 0.22); }
-    // газовая плита
-    box(scene, 0.58, 0.05, 0.68, M('#d4d8de', { metalness: 0.35, roughness: 0.4 }), 4.05, 0.93, -3.6);
-    box(scene, 0.58, 0.78, 0.64, M('#d8d4c8', { roughness: 0.5 }), 4.05, 0.49, -3.6);
-    box(scene, 0.03, 0.54, 0.56, M('#3a3a40', { roughness: 0.45 }), 3.745, 0.47, -3.6);
-    box(scene, 0.02, 0.24, 0.4, new THREE.MeshStandardMaterial({ color: '#1a2230', roughness: 0.15, metalness: 0.6 }), 3.727, 0.51, -3.6);
-    box(scene, 0.035, 0.03, 0.5, M('#b8bcc4', { metalness: 0.7, roughness: 0.3 }), 3.715, 0.77, -3.6);
-    for (const zz of [-3.86, -3.74, -3.5, -3.38]) { const kn = mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.035, 8), M('#2a2a30', { roughness: 0.5 }), 3.75, 0.85, zz); kn.rotation.z = Math.PI / 2; scene.add(kn); }
+    // плитка-фартук на восточной стене за столешницей
+    const bt = TEX.kitchenTile.clone(); bt.needsUpdate = true; bt.wrapS = bt.wrapT = THREE.RepeatWrapping; bt.repeat.set(6.5, 1.27);
+    const backs = new THREE.Mesh(new THREE.PlaneGeometry(3.9, 0.76), new THREE.MeshStandardMaterial({ map: bt, roughness: 0.35 })); backs.position.set(4.385, 1.28, -2.8); backs.rotation.y = -Math.PI / 2; scene.add(backs);
+    // северная секция шкафа (z -4.75..-3.98)
+    box(scene, 0.58, 0.84, 0.77, whiteCab, 4.11, 0.42, -4.365);
+    box(scene, 0.64, 0.06, 0.8, counterM, 4.08, 0.87, -4.36);
+    box(scene, 0.03, 0.62, 0.68, whiteCabDk, 3.815, 0.48, -4.365);
+    box(scene, 0.02, 0.52, 0.46, whiteCab, 3.80, 0.48, -4.28);
+    box(scene, 0.035, 0.1, 0.035, chrome, 3.79, 0.62, -4.06);
+    box(scene, 0.1, 0.09, 0.77, woodDk, 3.83, 0.045, -4.365);
+    box(scene, 0.3, 0.025, 0.2, M('#8a6a44', { roughness: 0.8 }), 4.04, 0.915, -4.42);
+    // ОТДЕЛЬНО СТОЯЩАЯ ГАЗОВАЯ ПЛИТА С ДУХОВКОЙ (z -3.96..-3.24)
+    const sZ = -3.6, sX = 4.06;
+    box(scene, 0.64, 0.8, 0.66, whiteCab, sX, 0.48, sZ);
+    for (const [dx, dz] of [[-0.27, -0.28], [0.27, -0.28], [-0.27, 0.28], [0.27, 0.28]]) cyl(scene, 0.024, 0.028, 0.08, woodDk, sX + dx, 0.04, sZ + dz, 6);
+    box(scene, 0.6, 0.045, 0.68, M('#d4d8de', { metalness: 0.35, roughness: 0.4 }), 4.05, 0.905, sZ);
+    box(scene, 0.66, 0.035, 0.7, whiteCabDk, sX, 0.878, sZ);
+    // духовка: рамка, стекло, ручка-скоба
+    box(scene, 0.03, 0.56, 0.56, whiteCab, 3.725, 0.45, sZ);
+    box(scene, 0.02, 0.34, 0.42, new THREE.MeshStandardMaterial({ color: '#141c28', roughness: 0.12, metalness: 0.5 }), 3.708, 0.46, sZ);
+    cyl(scene, 0.016, 0.016, 0.5, chrome, 3.69, 0.75, sZ, 8, [Math.PI / 2, 0, 0]);
+    for (const sz of [-1, 1]) box(scene, 0.035, 0.04, 0.04, chrome, 3.705, 0.75, sZ + sz * 0.23);
+    // красное полотенце на ручке духовки
+    box(scene, 0.035, 0.28, 0.17, M('#b8403a', { roughness: 0.95 }), 3.676, 0.6, sZ + 0.15);
+    box(scene, 0.042, 0.05, 0.18, M('#a83832', { roughness: 0.95 }), 3.676, 0.755, sZ + 0.15);
+    // ручки-переключатели
+    for (const kz of [sZ - 0.26, sZ - 0.14, sZ + 0.14, sZ + 0.26]) { const kn = mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.035, 10), M('#2a2a30', { roughness: 0.5 }), 3.73, 0.855, kz); kn.rotation.z = Math.PI / 2; scene.add(kn); }
+    // горелки
     for (const [dx, dz] of [[-0.15, -0.17], [0.15, -0.17], [-0.15, 0.17], [0.15, 0.17]]) {
-      cyl(scene, 0.085, 0.085, 0.025, M('#1e2026', { roughness: 0.6 }), 4.05 + dx, 0.968, -3.6 + dz, 10);
-      const ring = mesh(new THREE.TorusGeometry(0.055, 0.012, 5, 10), M('#3a3a40', { roughness: 0.5 }), 4.05 + dx, 0.985, -3.6 + dz); ring.rotation.x = Math.PI / 2; scene.add(ring);
+      cyl(scene, 0.085, 0.085, 0.025, M('#1e2026', { roughness: 0.6 }), 4.05 + dx, 0.957, sZ + dz, 10);
+      const ring = mesh(new THREE.TorusGeometry(0.055, 0.012, 5, 10), M('#3a3a40', { roughness: 0.5 }), 4.05 + dx, 0.973, sZ + dz); ring.rotation.x = Math.PI / 2; scene.add(ring);
     }
     // чайник со свистком и паром
     const metalK = M('#c4cad2', { metalness: 0.75, roughness: 0.28 });
-    const kettle = new THREE.Group(); kettle.position.set(3.98, 1.0, -3.52);
+    const kettle = new THREE.Group(); kettle.position.set(3.98, 1.0, -3.5);
     const kb = mesh(new THREE.SphereGeometry(0.105, 10, 8), metalK, 0, 0.11, 0); kb.scale.y = 0.85; kettle.add(kb);
     kettle.add(mesh(new THREE.CylinderGeometry(0.04, 0.055, 0.05, 8), metalK, 0, 0.21, 0));
     const spout = mesh(new THREE.CylinderGeometry(0.022, 0.035, 0.11, 6), metalK, -0.085, 0.14, 0.02); spout.rotation.z = 0.95; kettle.add(spout);
     const handleK = mesh(new THREE.TorusGeometry(0.07, 0.012, 5, 10, Math.PI), M('#2a2a30', { roughness: 0.5 }), 0, 0.215, 0); kettle.add(handleK);
     scene.add(kettle);
-    makeSteam(3.85, 1.24, -3.52, 6, 0.9);
-    // эмалированная мойка
-    box(scene, 0.56, 0.06, 0.62, M('#e2e8ea', { roughness: 0.35 }), 4.02, 0.93, -1.55);
-    box(scene, 0.44, 0.02, 0.5, M('#9aa6b2', { metalness: 0.55, roughness: 0.35 }), 4.02, 0.945, -1.55);
-    box(scene, 0.05, 0.012, 0.04, M('#4a3a2c', { roughness: 0.8 }), 3.83, 0.964, -1.78);
-    cyl(scene, 0.02, 0.02, 0.24, M('#b8c2cc', { metalness: 0.7, roughness: 0.3 }), 4.02, 1.07, -1.8, 6);
-    cyl(scene, 0.018, 0.018, 0.17, M('#b8c2cc', { metalness: 0.7, roughness: 0.3 }), 4.02, 1.19, -1.72, 6, [Math.PI / 2, 0, 0]);
-    // стопка тарелок и кружка у мойки
-    for (let k = 0; k < 4; k++) { const pl = mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.012, 14), M(k % 2 ? '#e8e4d8' : '#d8dfe4', { roughness: 0.4 }), 4.02, 0.915 + k * 0.016, -0.98); scene.add(pl); }
-    cyl(scene, 0.04, 0.035, 0.09, M('#e8eef2', { roughness: 0.35 }), 4.02, 0.95, -0.82, 9);
-    // банки на полке у окна
-    box(scene, 1.1, 0.05, 0.28, M('#7a5a3c', { roughness: 0.7 }), 3.15, 1.8, Z0 + 0.16);
-    for (const [xx, c] of [[2.75, '#c46a3a'], [3.1, '#88a860'], [3.45, '#d8b25c']]) { cyl(scene, 0.085, 0.085, 0.2, M(c, { roughness: 0.5 }), xx, 1.93, Z0 + 0.16, 9); cyl(scene, 0.09, 0.09, 0.02, M('#e6e0d0', { roughness: 0.6 }), xx, 2.04, Z0 + 0.16, 9); }
+    makeSteam(3.85, 1.24, -3.5, 6, 0.9);
+    // кастрюля с крышкой на задней горелке
+    const pot = new THREE.Group(); pot.position.set(4.2, 0.975, -3.77);
+    pot.add(mesh(new THREE.CylinderGeometry(0.105, 0.095, 0.13, 12), M('#dfe4e6', { roughness: 0.35 }), 0, 0.065, 0));
+    pot.add(mesh(new THREE.CylinderGeometry(0.108, 0.108, 0.02, 12), M('#c8ced2', { metalness: 0.4, roughness: 0.3 }), 0, 0.14, 0));
+    pot.add(mesh(new THREE.SphereGeometry(0.022, 6, 5), M('#2a2a30', { roughness: 0.5 }), 0, 0.16, 0));
+    for (const sx of [-1, 1]) pot.add(mesh(new THREE.BoxGeometry(0.03, 0.02, 0.07), M('#2a2a30', { roughness: 0.5 }), sx * 0.115, 0.1, 0));
+    scene.add(pot);
+    // столешница и нижние шкафы от плиты до конца (z -3.24..-0.85)
+    box(scene, 0.58, 0.84, 2.36, whiteCab, 4.11, 0.42, -2.04);
+    box(scene, 0.64, 0.06, 2.42, counterM, 4.08, 0.87, -2.04);
+    box(scene, 0.1, 0.09, 2.36, woodDk, 3.83, 0.045, -2.04);
+    for (const dz of [-2.93, -2.36, -1.79, -1.22]) {
+      box(scene, 0.03, 0.62, 0.54, whiteCabDk, 3.815, 0.48, dz);
+      box(scene, 0.02, 0.52, 0.44, whiteCab, 3.80, 0.48, dz);
+      box(scene, 0.035, 0.09, 0.035, chrome, 3.79, 0.62, dz + 0.2);
+    }
+    // эмалированная мойка и кран
+    box(scene, 0.56, 0.05, 0.62, M('#eef0f0', { roughness: 0.3 }), 4.02, 0.922, -1.55);
+    box(scene, 0.46, 0.02, 0.5, M('#9aa6b2', { metalness: 0.55, roughness: 0.35 }), 4.02, 0.936, -1.55);
+    box(scene, 0.05, 0.012, 0.04, M('#4a3a2c', { roughness: 0.8 }), 3.83, 0.952, -1.78);
+    cyl(scene, 0.022, 0.022, 0.24, chrome, 4.04, 1.06, -1.82, 8);
+    cyl(scene, 0.02, 0.02, 0.18, chrome, 4.04, 1.18, -1.74, 8, [Math.PI / 2, 0, 0]);
+    for (const sz of [-1, 1]) { const hnd = mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.025, 8), chrome, 4.04, 0.99, -1.82 + sz * 0.085); hnd.rotation.z = Math.PI / 2; scene.add(hnd); }
+    // средство для посуды и губка
+    const soapG = new THREE.Group(); soapG.position.set(4.27, 0.9, -1.14);
+    soapG.add(mesh(new THREE.CylinderGeometry(0.035, 0.045, 0.17, 9), M('#2f7ab0', { roughness: 0.5 }), 0, 0.085, 0));
+    soapG.add(mesh(new THREE.CylinderGeometry(0.018, 0.024, 0.05, 7), M('#e8e4d8', { roughness: 0.5 }), 0, 0.195, 0));
+    scene.add(soapG);
+    box(scene, 0.08, 0.03, 0.11, M('#d8b25c', { roughness: 0.95 }), 4.26, 0.915, -1.9);
+    // стопка тарелок и кружка
+    for (let k = 0; k < 4; k++) { const pl = mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.012, 14), M(k % 2 ? '#e8e4d8' : '#d8dfe4', { roughness: 0.4 }), 4.02, 0.915 + k * 0.016, -0.99); scene.add(pl); }
+    cyl(scene, 0.04, 0.035, 0.09, M('#e8eef2', { roughness: 0.35 }), 4.02, 0.95, -0.87, 9);
+    // навесные деревянные шкафы
+    box(scene, 0.36, 0.72, 2.0, woodCab, 4.2, 1.98, -2.35);
+    box(scene, 0.4, 0.06, 2.06, woodDk, 4.2, 1.62, -2.35);
+    box(scene, 0.38, 0.05, 2.04, woodDk, 4.2, 2.34, -2.35);
+    for (const zz of [-3.0, -2.35, -1.7]) {
+      box(scene, 0.03, 0.58, 0.6, woodDoor, 4.01, 1.98, zz);
+      box(scene, 0.02, 0.48, 0.5, woodCab, 3.995, 1.98, zz);
+      box(scene, 0.035, 0.1, 0.035, M('#2a2218', { roughness: 0.5 }), 3.985, 1.98, zz + 0.22);
+    }
+    // полка с банками у окна
+    box(scene, 1.0, 0.05, 0.28, M('#7a5a3c', { roughness: 0.7 }), 3.05, 1.8, Z0 + 0.16);
+    for (const [xx, c] of [[2.7, '#c46a3a'], [3.05, '#88a860'], [3.4, '#d8b25c']]) { cyl(scene, 0.085, 0.085, 0.2, M(c, { roughness: 0.5 }), xx, 1.93, Z0 + 0.16, 9); cyl(scene, 0.09, 0.09, 0.02, M('#e6e0d0', { roughness: 0.6 }), xx, 2.04, Z0 + 0.16, 9); }
   }
-  // обеденный стол со скатертью в цветочек и два стула
+  // обеденный стол (деревянный) и два стула
   {
-    const tblX = 1.0, tblZ = -2.5;
-    box(scene, 0.98, 0.06, 0.98, M('#7a5a3c', { roughness: 0.75 }), tblX, 0.74, tblZ);
-    for (const [dx, dz] of [[-0.42, -0.42], [0.42, -0.42], [-0.42, 0.42], [0.42, 0.42]]) box(scene, 0.07, 0.72, 0.07, M('#5a3f2a', { roughness: 0.8 }), tblX + dx, 0.36, tblZ + dz);
-    const clothMat = stdMat({ map: TEX.tablecloth, roughness: 0.93 });
-    const clothTop = new THREE.Mesh(new THREE.PlaneGeometry(1.02, 1.02), clothMat); clothTop.rotation.x = -Math.PI / 2; clothTop.position.set(tblX, 0.775, tblZ); scene.add(clothTop);
-    box(scene, 1.06, 0.2, 0.02, clothMat, tblX, 0.68, tblZ + 0.52); box(scene, 1.06, 0.2, 0.02, clothMat, tblX, 0.68, tblZ - 0.52);
-    box(scene, 0.02, 0.2, 1.06, clothMat, tblX + 0.52, 0.68, tblZ); box(scene, 0.02, 0.2, 1.06, clothMat, tblX - 0.52, 0.68, tblZ);
+    const tblX = 1.0, tblZ = -2.5, topY = 0.7725;
+    box(scene, 1.0, 0.055, 1.0, M('#8a5c34', { roughness: 0.58 }), tblX, 0.745, tblZ);
+    box(scene, 1.04, 0.03, 1.04, M('#6f4726', { roughness: 0.65 }), tblX, 0.72, tblZ);
+    for (const [dx, dz] of [[-0.43, -0.43], [0.43, -0.43], [-0.43, 0.43], [0.43, 0.43]]) box(scene, 0.07, 0.72, 0.07, M('#5a3f2a', { roughness: 0.8 }), tblX + dx, 0.36, tblZ + dz);
+    box(scene, 0.86, 0.08, 0.05, M('#5a3f2a', { roughness: 0.8 }), tblX, 0.66, tblZ + 0.44); box(scene, 0.86, 0.08, 0.05, M('#5a3f2a', { roughness: 0.8 }), tblX, 0.66, tblZ - 0.44);
+    box(scene, 0.05, 0.08, 0.86, M('#5a3f2a', { roughness: 0.8 }), tblX + 0.44, 0.66, tblZ); box(scene, 0.05, 0.08, 0.86, M('#5a3f2a', { roughness: 0.8 }), tblX - 0.44, 0.66, tblZ);
     addSolid(0.48, 1.52, -3.02, -1.98);
-    // заварочный чайник
-    const tpM = M('#e6ecef', { roughness: 0.35 });
-    const tpG = new THREE.Group(); tpG.position.set(0.86, 0.775, -2.22);
-    const tpb = mesh(new THREE.SphereGeometry(0.095, 10, 8), tpM, 0, 0.085, 0); tpb.scale.y = 0.9; tpG.add(tpb);
-    tpG.add(mesh(new THREE.CylinderGeometry(0.045, 0.065, 0.04, 9), tpM, 0, 0.17, 0));
-    const tps = mesh(new THREE.CylinderGeometry(0.02, 0.032, 0.09, 6), tpM, -0.09, 0.1, 0); tps.rotation.z = 0.95; tpG.add(tps);
-    const tph = mesh(new THREE.TorusGeometry(0.055, 0.012, 5, 10, Math.PI), tpM, 0.08, 0.1, 0); tph.rotation.z = -Math.PI / 2; tpG.add(tph);
-    scene.add(tpG);
-    // чашка на блюдце
-    cyl(scene, 0.07, 0.06, 0.012, M('#e8e2d4', { roughness: 0.4 }), 0.76, 0.78, -2.68, 10);
-    cyl(scene, 0.042, 0.032, 0.06, M('#e8e2d4', { roughness: 0.4 }), 0.76, 0.815, -2.68, 9);
-    // сахарница и хлеб на доске
-    cyl(scene, 0.05, 0.04, 0.07, M('#cfe0ea', { roughness: 0.3 }), 1.22, 0.81, -2.22, 9);
-    box(scene, 0.24, 0.025, 0.14, M('#8a6a44', { roughness: 0.8 }), 1.24, 0.79, -2.93);
-    box(scene, 0.13, 0.07, 0.09, M('#c99a4e', { roughness: 0.85 }), 1.22, 0.835, -2.93);
+    // банка с крупой (жёлтая крышка)
+    const jarG = new THREE.Group(); jarG.position.set(0.76, topY, -2.2);
+    jarG.add(mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.2, 12), new THREE.MeshStandardMaterial({ color: '#cfe0e6', roughness: 0.15, transparent: true, opacity: 0.5 }), 0, 0.1, 0));
+    jarG.add(mesh(new THREE.CylinderGeometry(0.068, 0.068, 0.15, 12), M('#c9b278', { roughness: 0.9 }), 0, 0.08, 0));
+    jarG.add(mesh(new THREE.CylinderGeometry(0.078, 0.078, 0.035, 12), M('#d9a43c', { roughness: 0.5 }), 0, 0.215, 0));
+    scene.add(jarG);
+    // белый хлеб (как белая «коробочка» на фото)
+    const loaf = mesh(new THREE.BoxGeometry(0.24, 0.11, 0.16), M('#e6dfc8', { roughness: 0.85 }), 1.12, topY + 0.055, -2.3); loaf.rotation.y = 0.2; scene.add(loaf);
+    // газета на столе
+    const news = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.26), new THREE.MeshBasicMaterial({ map: TEX.newspaper })); news.rotation.x = -Math.PI / 2; news.rotation.z = -0.25; news.position.set(1.0, topY + 0.004, -2.58); scene.add(news);
+    // кружки, миска, солонка
+    cyl(scene, 0.046, 0.038, 0.095, M('#e8e4da', { roughness: 0.45 }), 0.78, topY + 0.048, -2.9, 10);
+    const redMug = new THREE.Group(); redMug.position.set(1.29, topY, -2.18);
+    redMug.add(mesh(new THREE.CylinderGeometry(0.048, 0.04, 0.1, 10), M('#a83a30', { roughness: 0.6 }), 0, 0.05, 0));
+    const rmh = mesh(new THREE.TorusGeometry(0.03, 0.008, 5, 8, Math.PI), M('#a83a30', { roughness: 0.6 }), 0.048, 0.05, 0); rmh.rotation.z = -Math.PI / 2; redMug.add(rmh); scene.add(redMug);
+    cyl(scene, 0.06, 0.04, 0.055, M('#3a3d4a', { roughness: 0.6 }), 0.68, topY + 0.028, -2.6, 10);
+    cyl(scene, 0.02, 0.025, 0.07, M('#e8e2d4', { roughness: 0.5 }), 0.94, topY + 0.035, -2.86, 8);
     // шоколадка
-    const chocoObj = new THREE.Group(); chocoObj.position.set(1.3, 0.815, -2.66); chocoObj.rotation.y = 0.4;
+    const chocoObj = new THREE.Group(); chocoObj.position.set(1.33, topY + 0.02, -2.74); chocoObj.rotation.y = 0.4;
     chocoObj.add(mesh(new THREE.BoxGeometry(0.18, 0.035, 0.1), M('#c43f62', { roughness: 0.6 }), 0, 0, 0));
     chocoObj.add(mesh(new THREE.BoxGeometry(0.12, 0.04, 0.06), M('#e8c26a', { roughness: 0.6 }), 0.01, 0.004, 0));
     scene.add(chocoObj); apt.chocoObj = chocoObj;
