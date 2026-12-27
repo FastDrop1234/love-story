@@ -2151,8 +2151,8 @@ function updateAptFx(t, dt) {
   };
   // ---- полы и потолок ----
   floorRect(X0, -0.8, Z0, Z1, mapMat(TEX.parquet, 9.428, 11.785, { roughness: 0.36 })); // комната — паркет «ёлочка» под лаком
-  floorRect(-0.8, 2.2, -0.6, Z1, mapMat(TEX.hallWood, 1.5, 2.8));         // прихожая — крашеное дерево
-  floorRect(-0.8, X1, Z0, -0.6, mapMat(TEX.kitchenFloor, 2.6, 2.2));     // кухня — линолеум
+  floorRect(-0.8, 2.2, -0.6, Z1, mapMat(TEX.parquet, 4.419, 6.6, { roughness: 0.38 }));   // прихожая — паркет «ёлочка»
+  floorRect(-0.8, X1, Z0, -0.6, mapMat(TEX.parquet, 7.66, 5.185, { roughness: 0.38 }));  // кухня — паркет «ёлочка»
   floorRect(2.2, X1, -0.6, 2.2, mapMat(TEX.tileBathFloor, 3.6, 4.6), 0.014);   // ванная — плитка
   floorRect(2.2, X1, 2.4, Z1, mapMat(TEX.tileBathFloor, 3.6, 4.3), 0.014);     // туалет — плитка
   floorRect(2.2, X1, 2.2, 2.4, stdMat({ color: '#6a95b0', roughness: 0.8 }), 0.012);
