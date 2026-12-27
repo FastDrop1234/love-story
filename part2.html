@@ -355,6 +355,9 @@ html.touch.playing #joy,html.touch.playing #act{opacity:1;pointer-events:auto}
 .ph-msg{min-height:18px;font-size:11.5px;letter-spacing:.05em;color:#ffcf8f;margin-bottom:6px}
 .ph-foot{display:flex;justify-content:center;gap:10px;margin-top:4px}
 
+#speaker[data-who="M"],.speaker[data-who="M"]{background:#7a3a4a;color:#ffe3ea}
+#speaker[data-who="L"],.speaker[data-who="L"]{background:#ff8fa8;color:#2a0e16}
+#speaker[data-who="D"],.speaker[data-who="D"]{background:#8a9a8a;color:#141e18}
 #senseBtn{position:fixed;right:calc(20px + env(safe-area-inset-right));bottom:calc(262px + env(safe-area-inset-bottom));z-index:6;width:62px;height:62px;border-radius:50%;border:2px solid #7fc4ff;background:rgba(12,22,44,.72);color:#bfe4ff;font-size:23px;cursor:pointer;box-shadow:0 0 18px rgba(90,170,255,.35);pointer-events:none;opacity:0;transition:opacity .2s,transform .15s;touch-action:none}
 html.touch.playing #senseBtn{opacity:1;pointer-events:auto}
 #senseBtn:active{transform:scale(.94)}
@@ -400,8 +403,8 @@ html.touch.playing #senseBtn{opacity:1;pointer-events:auto}
       <span class="sname">МОНЕТА</span>
     </div>
     <div class="slot-wrap">
-      <div class="frame slot empty" data-slot="ticket"><span class="ico" data-ico="ticket"></span></div>
-      <span class="sname">БИЛЕТ</span>
+      <div class="frame slot empty" data-slot="key"><span class="ico" data-ico="key"></span></div>
+      <span class="sname">КЛЮЧ</span>
     </div>
   </div>
 </div>
@@ -420,7 +423,7 @@ html.touch.playing #senseBtn{opacity:1;pointer-events:auto}
     <button class="hbtn" type="button" data-ch="tp-street">УЛИЦА</button>
     <button class="hbtn" type="button" data-ch="tp-store">УНИВЕРМАГ</button>
     <button class="hbtn" type="button" data-ch="tp-back">ПОДСОБКА</button>
-    <button class="hbtn" type="button" data-ch="tp-show">ВИТРИНА</button>
+    <button class="hbtn" type="button" data-ch="tp-basement">ПОДВАЛ</button>
   </div>
   <div class="ch-sec">ПРЕДМЕТЫ</div>
   <div class="ch-grid">
@@ -428,16 +431,15 @@ html.touch.playing #senseBtn{opacity:1;pointer-events:auto}
     <button class="hbtn" type="button" data-ch="give-choco">ШОКОЛАДКА</button>
     <button class="hbtn" type="button" data-ch="give-pharaon">PHARAON</button>
     <button class="hbtn" type="button" data-ch="give-coin">МОНЕТА</button>
-    <button class="hbtn" type="button" data-ch="give-ticket">БИЛЕТ</button>
+    <button class="hbtn" type="button" data-ch="give-key">КЛЮЧ</button>
     <button class="hbtn" type="button" data-ch="give-all">ВЫДАТЬ ВСЁ</button>
   </div>
   <div class="ch-sec">СОБЫТИЯ</div>
   <div class="ch-grid">
-    <button class="hbtn" type="button" data-ch="ev-catastrophe">КАТАСТРОФА</button>
+    <button class="hbtn" type="button" data-ch="ev-missing">КИРИЛЛ ПРОПАЛ</button>
     <button class="hbtn" type="button" data-ch="ev-panel">СВЕТ В ПОДЪЕЗДЕ</button>
-    <button class="hbtn" type="button" data-ch="ev-key">КЛЮЧ ОТ ПОДСОБКИ</button>
-    <button class="hbtn" type="button" data-ch="ev-light">СОФИТЫ</button>
-    <button class="hbtn" type="button" data-ch="ev-found">КИРИЛЛ НАЙДЕН</button>
+    <button class="hbtn" type="button" data-ch="ev-call">ЗВОНОК</button>
+    <button class="hbtn" type="button" data-ch="ev-key">КЛЮЧ ОТ ПОДВАЛА</button>
     <button class="hbtn" type="button" data-ch="ev-final">ФИНАЛ</button>
   </div>
   <div class="ch-sec">ПРОЧЕЕ</div>
@@ -587,8 +589,8 @@ function toggleFlash() { if (!F.flash) return; flashSet(!flashOn); playSfx('pane
 const F = {};
 const G = { items: [], time: 0 };
 const clock = { sec: 20 * 3600 + 30 * 60, rate: 10, on: true };
-const ITEMS = { flash: { name: 'Фонарик', icon: '🔦' }, choco: { name: 'Шоколадка', icon: '🍫' }, pharaon: { name: 'Pharaon', icon: '🃏' }, coin: { name: 'Монета', icon: '🪙' }, ticket: { name: 'Билет', icon: '🎫' } };
-const SLOT_KEYS = ['flash', 'choco', 'pharaon', 'coin', 'ticket'];
+const ITEMS = { flash: { name: 'Фонарик', icon: '🔦' }, choco: { name: 'Шоколадка', icon: '🍫' }, pharaon: { name: 'Pharaon', icon: '🃏' }, coin: { name: 'Монета', icon: '🪙' }, key: { name: 'Ключ', icon: '🔑' } };
+const SLOT_KEYS = ['flash', 'choco', 'pharaon', 'coin', 'key'];
 function has(k) { return G.items.includes(k); }
 function hud() {
   for (const k of SLOT_KEYS) {
@@ -622,7 +624,7 @@ const ICON_ROWS = {
   choco: ['####.####', '####.####', '####.####', '.........', '####.####', '####.####', '####.####', '.........', '####.####', '####.####', '####.####'],
   card: ['..#######..', '.#########.', '##.......##', '##...#...##', '##..###..##', '##.#####.##', '##..###..##', '##...#...##', '##.......##', '##.......##', '##.......##', '##.......##', '.#########.', '..#######..'],
   coin: ['..#####..', '.#.....#.', '#...#...#', '#..###..#', '#..###..#', '#..###..#', '#...#...#', '.#.....#.', '..#####..'],
-  ticket: ['.##########.', '#..........#', '#.##.#.##..#', '#..........#', '#.##.#.##..#', '#..........#', '.##########.']
+  key: ['.###.........', '#...#........', '#...#........', '#...########.', '#...########.', '#...#..#..#..', '.###...#..#..']
 };
 function pxPath(rows) {
   let d = '';
@@ -871,7 +873,7 @@ $('sndBtn').classList.toggle('off', !soundOn);
 $('sndBtn').addEventListener('click', e => { e.stopPropagation(); setSound(!soundOn); });
 
 // ---------- диалоги и подсказки ----------
-const SPEAK = { L: 'Люси', K: 'Кирилл', X: 'Кукольник', D: 'Дворник', N: '' };
+const SPEAK = { L: 'Люси', K: 'Кирилл', M: 'Маньяк', D: 'Дворник', N: '' };
 let inGame = false, talkQ = [], talkCb = null, talkActive = false, tt = null, skipT = null;
 let lastTalking = false;
 function typeTo(el, text, done) {
@@ -1219,24 +1221,23 @@ function cheatTeleport(x, z, rot = 0, yaw = 0) {
   }, 260);
 }
 function cheatRun(cmd) {
-  if (cmd === 'tp-home') cheatTeleport(0.8, 4.3, Math.PI, 0);
+  if (cmd === 'tp-home') cheatTeleport(0.2, 2.3, Math.PI, 0);
   else if (cmd === 'tp-porch') cheatTeleport(40, 1.2, Math.PI, 0);
   else if (cmd === 'tp-yard') cheatTeleport(40, -36, 0, 0);
   else if (cmd === 'tp-street') cheatTeleport(113, 21, Math.PI, 0);
   else if (cmd === 'tp-store') { F.inStore = true; cheatTeleport(200, 8, Math.PI, 0); }
-  else if (cmd === 'tp-back') { F.inStore = true; F.backOpen = true; F.key = true; store.backSolid.off = true; store.backDoor.rotation.y = -1.45; cheatTeleport(201, -10.5, 0, 0); }
-  else if (cmd === 'tp-show') { F.inStore = true; cheatTeleport(192.6, -15.6, 0, 0); }
+  else if (cmd === 'tp-back') { F.inStore = true; cheatTeleport(201, -10.5, 0, 0); }
+  else if (cmd === 'tp-basement') { F.inStore = true; F.key = true; F.basementOpen = true; if (store.baseSolid) store.baseSolid.off = true; cheatTeleport(194.8, -13.6, -Math.PI / 2, Math.PI / 2); }
   else if (cmd === 'give-flash') { if (!F.flash) { F.flash = true; flashSet(true); } give('flash'); }
   else if (cmd === 'give-choco') give('choco');
   else if (cmd === 'give-pharaon') give('pharaon');
   else if (cmd === 'give-coin') give('coin');
-  else if (cmd === 'give-ticket') give('ticket');
-  else if (cmd === 'give-all') { if (!F.flash) { F.flash = true; flashSet(true); } ['flash', 'choco', 'pharaon', 'coin', 'ticket'].forEach(give); }
-  else if (cmd === 'ev-catastrophe') { if (!F.catastrophe) doCatastrophe(true); }
+  else if (cmd === 'give-key') give('key');
+  else if (cmd === 'give-all') { if (!F.flash) { F.flash = true; flashSet(true); } ['flash', 'choco', 'pharaon', 'coin', 'key'].forEach(give); }
+  else if (cmd === 'ev-missing') { if (!F.missing) startSearch(true); }
   else if (cmd === 'ev-panel') solvePanelCheat();
-  else if (cmd === 'ev-key') { F.key = true; toast('Ключ от подсобки'); }
-  else if (cmd === 'ev-light') turnOnSpots(true);
-  else if (cmd === 'ev-found') { F.found = true; if (!F.light) turnOnSpots(true); toast('Кирилл найден'); }
+  else if (cmd === 'ev-call') { F.call = true; if (F.missing) { F.kiosk = true; F.dvor = true; } toast('Звонок: известен подвал универмага'); }
+  else if (cmd === 'ev-key') { F.inStore = true; give('key'); }
   else if (cmd === 'ev-final') cheatFinal();
   else if (cmd === 'skip') skipAllTalk();
   else if (cmd === 'reload') location.reload();
@@ -1550,8 +1551,8 @@ TEX.tv = canvasTex(80, 56, g => {
   g.fillStyle = '#050b14'; g.fillRect(0, 0, 80, 56);
   const r = seeded(9);
   for (let i = 0; i < 90; i++) { g.fillStyle = `rgba(${120 + r() * 80},${150 + r() * 70},${180 + r() * 60},${0.05 + r() * 0.12})`; g.fillRect(r() * 80, r() * 56, 2 + r() * 6, 1 + r() * 2); }
-  g.fillStyle = '#6fc7f0'; g.font = 'bold 13px Consolas, monospace'; g.textAlign = 'center'; g.fillText('ТИХИЙ ЧАС', 40, 26);
-  g.fillStyle = 'rgba(160,215,255,.75)'; g.font = '7px Consolas, monospace'; g.fillText('9 АВГУСТА · 21:00', 40, 38);
+  g.fillStyle = '#6fc7f0'; g.font = 'bold 10px Consolas, monospace'; g.textAlign = 'center'; g.fillText('ВЕЧЕРНИЙ ГОРОД', 40, 26);
+  g.fillStyle = 'rgba(160,215,255,.75)'; g.font = '7px Consolas, monospace'; g.fillText('9 АВГУСТА · 20:30', 40, 38);
   g.fillStyle = 'rgba(0,0,0,.35)'; for (let y = 0; y < 56; y += 4) g.fillRect(0, y, 80, 1);
 });
 TEX.paper = canvasTex(64, 64, g => { g.fillStyle = '#e8dcc0'; g.fillRect(0, 0, 64, 64); const r = seeded(3); for (let i = 0; i < 30; i++) { g.fillStyle = `rgba(120,90,50,${0.04 + r() * 0.05})`; g.fillRect(r() * 64, r() * 64, 4 + r() * 8, 2 + r() * 4); } });
@@ -2004,7 +2005,7 @@ const porch = {};
   signPlane(textTex('1  ЭТАЖ', { w: 96, h: 22, color: '#e8e2d0', bold: true, size: 12, bg: '#2a3440' }), 0.7, 0.16, PX + 2.99, 2.3, -0.6, -Math.PI / 2);
 })();
 
-// ===== Двор, улица, универмаг =====
+// ===== Двор, улица, универмаг, подвал =====
 TEX.asphalt = canvasTex(64, 64, g => {
   g.fillStyle = '#252a38'; g.fillRect(0, 0, 64, 64);
   const r = seeded(21);
@@ -2022,22 +2023,40 @@ TEX.storeFloor = canvasTex(64, 64, g => {
   g.strokeStyle = 'rgba(40,24,12,.35)'; g.lineWidth = 1; for (let i = 0; i <= 64; i += 16) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, 64); g.moveTo(0, i); g.lineTo(64, i); g.stroke(); }
 });
 TEX.poster = canvasTex(96, 96, g => {
-  g.fillStyle = '#e8dcc4'; g.fillRect(0, 0, 96, 96);
+  g.fillStyle = '#f2e4dc'; g.fillRect(0, 0, 96, 96);
   g.fillStyle = '#a8263f'; g.fillRect(6, 6, 84, 26);
-  g.fillStyle = '#fff3dc'; g.font = 'bold 11px Consolas, monospace'; g.textAlign = 'center'; g.fillText('ВЫСТАВКА', 48, 19); g.fillText('МАНЕКЕНОВ', 48, 29);
+  g.fillStyle = '#fff3dc'; g.font = 'bold 11px Consolas, monospace'; g.textAlign = 'center'; g.fillText('БОЛЬШАЯ', 48, 17); g.fillText('РАСПРОДАЖА', 48, 28);
   g.fillStyle = '#3a4a8a'; g.fillRect(10, 40, 34, 46); g.fillStyle = '#cfe4f7'; g.beginPath(); g.arc(27, 56, 7, 0, 6.3); g.fill(); g.fillRect(21, 62, 12, 20);
   g.fillStyle = '#7a2a5a'; g.fillRect(52, 40, 34, 46); g.fillStyle = '#ffd6e6'; g.beginPath(); g.arc(69, 56, 7, 0, 6.3); g.fill(); g.fillRect(63, 62, 12, 20);
   g.fillStyle = '#2a2030'; g.font = 'bold 7px Consolas, monospace'; g.fillText('УНИВЕРМАГ «ГОЛУБОЙ»', 48, 92);
+});
+TEX.brick = canvasTex(64, 64, g => {
+  g.fillStyle = '#3a2c34'; g.fillRect(0, 0, 64, 64);
+  for (let row = 0; row < 8; row++) {
+    const y = row * 8, off = row % 2 ? 8 : 0;
+    for (let x = -16; x < 64; x += 16) {
+      g.fillStyle = ['#4a343a', '#44303a', '#503a3a', '#3f2e36'][(row + Math.floor((x + off) / 16) + 8) % 4];
+      g.fillRect(x + off + 0.8, y + 0.8, 14.4, 6.4);
+    }
+  }
+  const r = seeded(44); for (let i = 0; i < 14; i++) { g.fillStyle = 'rgba(20,30,20,.25)'; g.fillRect(r() * 64, r() * 64, 4 + r() * 6, 2 + r() * 4); }
+});
+TEX.concrete = canvasTex(64, 64, g => {
+  g.fillStyle = '#3a3a44'; g.fillRect(0, 0, 64, 64);
+  const r = seeded(45);
+  for (let i = 0; i < 40; i++) { g.fillStyle = r() < 0.5 ? 'rgba(255,255,255,.04)' : 'rgba(0,0,0,.16)'; g.fillRect(r() * 64, r() * 64, 2 + r() * 6, 1 + r() * 4); }
+  g.strokeStyle = 'rgba(0,0,0,.3)'; g.lineWidth = 1; g.beginPath(); g.moveTo(32, 0); g.lineTo(32, 64); g.moveTo(0, 32); g.lineTo(64, 32); g.stroke();
+});
+TEX.wood = canvasTex(64, 64, g => {
+  g.fillStyle = '#5a4028'; g.fillRect(0, 0, 64, 64);
+  const r = seeded(46);
+  for (let y = 0; y < 64; y += 8) { g.fillStyle = 'rgba(30,16,6,.5)'; g.fillRect(0, y, 64, 1.4); g.fillStyle = `rgba(255,220,170,${0.05 + r() * 0.06})`; g.fillRect(r() * 40, y + 2, 10 + r() * 12, 1.4); }
 });
 TEX.kiosk = canvasTex(96, 56, g => {
   g.fillStyle = '#1c2333'; g.fillRect(0, 0, 96, 56);
   const cols = ['#c94a5a', '#4f8fd0', '#e0b84a', '#58a86a', '#c78fd8', '#e08a4a', '#d8d2c0'];
   const r = seeded(23);
-  for (let row = 0; row < 3; row++) for (let c = 0; c < 7; c++) {
-    g.fillStyle = cols[Math.floor(r() * cols.length)];
-    g.fillRect(4 + c * 13, 5 + row * 17, 10, 13);
-    g.fillStyle = 'rgba(255,255,255,.55)'; g.fillRect(5 + c * 13, 7 + row * 17, 8, 2);
-  }
+  for (let row = 0; row < 3; row++) for (let c = 0; c < 7; c++) { g.fillStyle = cols[Math.floor(r() * cols.length)]; g.fillRect(4 + c * 13, 5 + row * 17, 10, 13); g.fillStyle = 'rgba(255,255,255,.55)'; g.fillRect(5 + c * 13, 7 + row * 17, 8, 2); }
 });
 TEX.mannequinWin = canvasTex(80, 56, g => {
   g.fillStyle = '#1c3350'; g.fillRect(0, 0, 80, 56);
@@ -2052,24 +2071,26 @@ function facadePlane(tex, w, h, x, y, z, ry) {
   m.position.set(x, y, z); m.rotation.y = ry; scene.add(m); return m;
 }
 
-// --- Кукольник ---
-const puppetLight = new THREE.PointLight('#5f9cff', 0, 9, 2); puppetLight.position.set(0, 2, 0); scene.add(puppetLight);
-function makePuppeteer() {
+// --- Маньяк ---
+function makeManiac() {
   const g = new THREE.Group();
-  const mCloak = M('#1b1830', { roughness: 0.85 }), mCloak2 = M('#2c2548', { roughness: 0.8 });
-  const mMask = new THREE.MeshStandardMaterial({ color: '#e9e2d2', roughness: 0.45, emissive: '#5f77b8', emissiveIntensity: 0.32 });
-  const mHat = M('#120f20', { roughness: 0.8 }), mGlove = M('#dcd6e6', { roughness: 0.7 });
-  const coat = mesh(new THREE.ConeGeometry(0.62, 2.05, 9), mCloak, 0, 1.025, 0); coat.scale.z = 0.8; g.add(coat);
-  const sh = mesh(new THREE.SphereGeometry(0.3, 10, 7), mCloak2, 0, 1.72, 0); sh.scale.set(1.35, 0.62, 0.85); g.add(sh);
-  const head = mesh(new THREE.SphereGeometry(0.2, 10, 8), mMask, 0, 2.02, 0.02); head.scale.set(0.92, 1.12, 0.9); g.add(head);
-  for (const sx of [-1, 1]) { const e = mesh(new THREE.BoxGeometry(0.07, 0.024, 0.03), new THREE.MeshBasicMaterial({ color: '#0a0814' }), sx * 0.07, 2.05, 0.185); e.rotation.z = sx * 0.2; g.add(e); }
-  g.add(mesh(new THREE.CylinderGeometry(0.46, 0.48, 0.045, 14), mHat, 0, 2.19, 0));
-  g.add(mesh(new THREE.CylinderGeometry(0.2, 0.24, 0.34, 12), mHat, 0, 2.38, 0));
-  g.add(mesh(new THREE.CylinderGeometry(0.245, 0.25, 0.07, 12), M('#3a5fb8', { roughness: 0.6 }), 0, 2.25, 0));
-  for (const sx of [-1, 1]) { const arm = mesh(new THREE.CapsuleGeometry(0.07, 0.6, 3, 7), mCloak2, sx * 0.42, 1.35, 0.05); arm.rotation.z = sx * 0.22; g.add(arm); g.add(mesh(new THREE.SphereGeometry(0.075, 7, 5), mGlove, sx * 0.52, 0.98, 0.08)); }
-  const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: TEX.fog, color: '#5f9cff', transparent: true, opacity: 0.34, depthWrite: false, blending: THREE.AdditiveBlending }));
-  halo.position.set(0, 1.7, -0.1); halo.scale.set(2.8, 3.4, 1); g.add(halo);
-  g.userData.halo = halo;
+  const mCoat = M('#171922', { roughness: 0.9 }), mCoat2 = M('#232633', { roughness: 0.85 });
+  const mSkin = M('#c8b8a8', { roughness: 0.8 }), mGlove = M('#2a2a30', { roughness: 0.8 });
+  const coat = mesh(new THREE.CapsuleGeometry(0.3, 1.0, 4, 10), mCoat, 0, 1.0, 0); coat.scale.set(1.0, 1.0, 0.82); g.add(coat);
+  const hood = mesh(new THREE.SphereGeometry(0.3, 10, 8), mCoat2, 0, 1.72, -0.02); hood.scale.set(1.05, 1.08, 1.05); g.add(hood);
+  const face = mesh(new THREE.SphereGeometry(0.2, 9, 7), mSkin, 0, 1.7, 0.12); face.scale.set(0.86, 1.05, 0.72); g.add(face);
+  const hoodRim = mesh(new THREE.TorusGeometry(0.21, 0.055, 6, 12), mCoat2, 0, 1.71, 0.13); hoodRim.scale.set(0.95, 1.08, 0.7); g.add(hoodRim);
+  for (const sx of [-1, 1]) {
+    const eye = mesh(new THREE.SphereGeometry(0.03, 6, 5), new THREE.MeshBasicMaterial({ color: '#f4f0e0' }), sx * 0.075, 1.74, 0.27); g.add(eye);
+    const pup = mesh(new THREE.SphereGeometry(0.014, 5, 4), new THREE.MeshBasicMaterial({ color: '#140e0c' }), sx * 0.075, 1.74, 0.295); g.add(pup);
+    const brow = mesh(new THREE.BoxGeometry(0.09, 0.02, 0.03), mCoat, sx * 0.075, 1.795, 0.275); brow.rotation.z = sx * -0.35; g.add(brow);
+    const arm = mesh(new THREE.CapsuleGeometry(0.085, 0.62, 3, 7), mCoat, sx * 0.4, 1.16, 0.04); arm.rotation.z = sx * 0.16; g.add(arm);
+    g.add(mesh(new THREE.SphereGeometry(0.085, 7, 5), mGlove, sx * 0.47, 0.76, 0.06));
+    g.add(mesh(new THREE.CylinderGeometry(0.11, 0.13, 0.7, 7), mCoat2, sx * 0.16, 0.36, 0));
+    g.add(mesh(new THREE.BoxGeometry(0.2, 0.12, 0.34), M('#1c1c22', { roughness: 0.85 }), sx * 0.16, 0.06, 0.06));
+  }
+  const grin = mesh(new THREE.BoxGeometry(0.13, 0.025, 0.03), new THREE.MeshBasicMaterial({ color: '#3a2424' }), 0, 1.62, 0.28); grin.rotation.z = 0.08; g.add(grin);
+  g.add(mesh(new THREE.CylinderGeometry(0.045, 0.05, 0.2, 6), mSkin, 0, 1.45, 0.1));
   return g;
 }
 
@@ -2091,7 +2112,7 @@ function makeMannequin(opt = {}) {
     const jm = M(opt.jacket, { roughness: 0.85 });
     const j = mesh(new THREE.CapsuleGeometry(0.19, 0.44, 3, 8), jm, 0, 1.24, 0.01); j.scale.set(1.16, 1.04, 0.9); g.add(j);
     for (const sx of [-1, 1]) { const sl = mesh(new THREE.CapsuleGeometry(0.075, 0.5, 3, 6), jm, sx * 0.27, 1.22, 0); sl.rotation.z = sx * 0.12; g.add(sl); }
-    const collar = mesh(new THREE.CylinderGeometry(0.11, 0.14, 0.08, 8), jm, 0, 1.6, 0); g.add(collar);
+    g.add(mesh(new THREE.CylinderGeometry(0.11, 0.14, 0.08, 8), jm, 0, 1.6, 0));
     g.add(mesh(new THREE.BoxGeometry(0.03, 0.5, 0.02), M('#2c3a22', { roughness: 0.8 }), 0, 1.22, 0.16));
   }
   if (opt.hat) { g.add(mesh(new THREE.CylinderGeometry(0.2, 0.22, 0.02, 10), M(opt.hat, { roughness: 0.8 }), 0, 1.92, 0)); g.add(mesh(new THREE.CylinderGeometry(0.11, 0.13, 0.13, 9), M(opt.hat, { roughness: 0.8 }), 0, 1.99, 0)); }
@@ -2105,7 +2126,6 @@ const yard = {};
   const X0 = 28, X1 = 52, Z0 = -42, Z1 = -18;
   floorRect(X0, X1, Z0, Z1, mapMat(TEX.asphalt, 6, 6));
   floorRect(38.6, 41.4, Z1, -15.6, mapMat(TEX.asphalt, 1, 0.5));
-  // стены-коробки
   wallSeg(X0 - 0.5, X1 + 0.5, Z0 - 0.5, Z0, 8.5, M('#232a40'), 0, true);
   wallSeg(X0 - 0.5, X0, Z0, Z1 + 0.5, 8.5, M('#232a40'), 0, true);
   wallSeg(X1, X1 + 0.5, Z0, Z1 + 0.5, 8.5, M('#232a40'), 0, true);
@@ -2114,7 +2134,6 @@ const yard = {};
   wallSeg(38.6, 41.4, Z1, Z1 + 0.5, 5.3, M('#232a40'), 3.2, true);
   wallSeg(38.2, 41.8, -15.9, -15.5, 4, M('#1a2136'), 0, true);
   wallSeg(38.2, 38.6, -18, -15.8, 4, M('#1a2136'), 0, true); wallSeg(41.4, 41.8, -18, -15.8, 4, M('#1a2136'), 0, true);
-  // фасады с окнами
   facadePlane(facadeTex(31, 10, 4, 0.34), 25, 8.5, 40, 4.25, Z0 + 0.03, 0);
   facadePlane(facadeTex(32, 10, 4, 0.3), 24.5, 8.5, X0 + 0.03, 4.25, (Z0 + Z1) / 2, Math.PI / 2);
   facadePlane(facadeTex(33, 10, 4, 0.28), 24.5, 8.5, X1 - 0.03, 4.25, (Z0 + Z1) / 2, -Math.PI / 2);
@@ -2140,7 +2159,7 @@ const yard = {};
   dv.add(mesh(new THREE.CylinderGeometry(0.24, 0.25, 0.1, 10), M('#2f3a50', { roughness: 0.85 }), 0, 1.84, 0));
   dv.add(mesh(new THREE.BoxGeometry(0.2, 0.03, 0.16), M('#2f3a50', { roughness: 0.85 }), 0, 1.8, 0.24));
   const beard = mesh(new THREE.SphereGeometry(0.11, 8, 6), M('#d8d2c8', { roughness: 0.95 }), 0, 1.5, 0.13); beard.scale.set(1.05, 1.15, 0.6); dv.add(beard);
-  for (const sx of [-1, 1]) { const e = mesh(new THREE.SphereGeometry(0.022, 5, 4), new THREE.MeshBasicMaterial({ color: '#221812' }), sx * 0.07, 1.7, 0.18); dv.add(e); }
+  for (const sx of [-1, 1]) dv.add(mesh(new THREE.SphereGeometry(0.022, 5, 4), new THREE.MeshBasicMaterial({ color: '#221812' }), sx * 0.07, 1.7, 0.18));
   const broom = new THREE.Group(); broom.position.set(0.34, 0.78, 0.16); broom.rotation.z = 0.2;
   broom.add(mesh(new THREE.CylinderGeometry(0.022, 0.022, 1.35, 6), M('#9a7a4a', { roughness: 0.8 }), 0, 0.3, 0));
   broom.add(mesh(new THREE.BoxGeometry(0.3, 0.26, 0.1), M('#a88a5a', { roughness: 0.95 }), 0, -0.42, 0));
@@ -2156,31 +2175,25 @@ const yard = {};
   }
   const swTop = mesh(new THREE.CylinderGeometry(0.055, 0.055, 2.1, 6), swM, 0, 2.22, 0); swTop.rotation.z = Math.PI / 2; sw.add(swTop);
   const swingSeat = new THREE.Group(); swingSeat.position.set(0, 2.2, 0); sw.add(swingSeat);
-  for (const sx of [-0.32, 0.32]) { const rod = mesh(new THREE.CylinderGeometry(0.016, 0.016, 1.62, 5), M('#9aa4b4', { metalness: 0.5, roughness: 0.4 }), sx, -0.81, 0); swingSeat.add(rod); }
+  for (const sx of [-0.32, 0.32]) swingSeat.add(mesh(new THREE.CylinderGeometry(0.016, 0.016, 1.62, 5), M('#9aa4b4', { metalness: 0.5, roughness: 0.4 }), sx, -0.81, 0));
   swingSeat.add(mesh(new THREE.BoxGeometry(0.78, 0.05, 0.34), M('#d8724a', { roughness: 0.8 }), 0, -1.64, 0));
   scene.add(sw); yard.swing = swingSeat;
   addSolid(30.85, 32.95, -35.1, -33.3);
   // сушилки с бельём
-  const lineG = new THREE.Group();
   for (const zz of [-22.4, -28.8]) { cyl(scene, 0.055, 0.07, 2.4, M('#6a7280', { metalness: 0.4, roughness: 0.5 }), 49.0, 1.2, zz, 6); addSolid(48.86, 49.14, zz - 0.14, zz + 0.14); }
   for (const yy of [2.28, 2.14, 2.02]) cyl(scene, 0.012, 0.012, 6.4, M('#c8c2b0', { roughness: 0.8 }), 49.0, yy, -25.6, 4, [Math.PI / 2, 0, 0]);
   const cloths = [[-23.5, 1.64, 1.15, 1.25, '#e8e4da'], [-24.3, 1.82, 0.5, 0.85, '#79b8e8'], [-25.5, 1.6, 0.85, 1.05, '#e8b6c8'], [-26.9, 1.7, 1.0, 1.1, '#e8e4da'], [-27.9, 1.85, 0.45, 0.75, '#cfe0f0']];
   for (const [zz, yy, w, h, col] of cloths) { const c = mesh(new THREE.BoxGeometry(0.03, h, w), M(col, { roughness: 0.95 }), 49.0, yy, zz); c.rotation.y = 0.12; scene.add(c); }
   // мусорные баки
   box(scene, 2.6, 0.9, 0.1, M('#3a4054', { metalness: 0.4, roughness: 0.6 }), 30.5, 0.45, -41.2);
-  for (const [bx, bz] of [[29.8, -40.7], [30.55, -40.75], [30.2, -40.0]]) {
-    cyl(scene, 0.33, 0.3, 0.92, M('#3f5a48', { metalness: 0.35, roughness: 0.6 }), bx, 0.46, bz, 10);
-    cyl(scene, 0.35, 0.35, 0.06, M('#2c3f34', { roughness: 0.6 }), bx, 0.94, bz, 10);
-    addSolid(bx - 0.32, bx + 0.32, bz - 0.32, bz + 0.32);
-  }
+  for (const [bx, bz] of [[29.8, -40.7], [30.55, -40.75], [30.2, -40.0]]) { cyl(scene, 0.33, 0.3, 0.92, M('#3f5a48', { metalness: 0.35, roughness: 0.6 }), bx, 0.46, bz, 10); cyl(scene, 0.35, 0.35, 0.06, M('#2c3f34', { roughness: 0.6 }), bx, 0.94, bz, 10); addSolid(bx - 0.32, bx + 0.32, bz - 0.32, bz + 0.32); }
   // дерево
   const tr = new THREE.Group(); tr.position.set(30.3, 0, -26.2);
   tr.add(mesh(new THREE.CylinderGeometry(0.16, 0.28, 2.7, 8), M('#3a2c28', { roughness: 0.95 }), 0, 1.35, 0));
   [[0.5, 2.9, 0.4, 0.5], [-0.6, 3.0, -0.3, -0.55], [0.2, 3.3, -0.5, 0.2], [-0.5, 2.7, 0.5, -0.7]].forEach(([dx, yy, dz, rz]) => { const b = mesh(new THREE.CylinderGeometry(0.05, 0.1, 1.4, 6), M('#3a2c28', { roughness: 0.95 }), dx, yy, dz); b.rotation.z = rz; b.rotation.x = dz * 0.6; tr.add(b); });
   const leafDk = M('#2c4436', { roughness: 0.95 });
   for (const [dx, yy, dz, s] of [[0.6, 3.6, 0.5, 0.62], [-0.8, 3.7, -0.4, 0.55], [0.2, 4.1, -0.2, 0.6], [1.2, 3.2, -0.2, 0.42], [-1.2, 3.1, 0.6, 0.4]]) { const l = mesh(new THREE.IcosahedronGeometry(s, 0), leafDk, dx, yy, dz); l.scale.y = 0.8; tr.add(l); }
-  scene.add(tr);
-  addSolid(30.0, 30.6, -26.5, -25.9);
+  scene.add(tr); addSolid(30.0, 30.6, -26.5, -25.9);
   // фонарь во дворе
   cyl(scene, 0.07, 0.1, 4.6, M('#2a3040', { metalness: 0.4, roughness: 0.5 }), 42.8, 2.3, -27.4, 7);
   box(scene, 0.9, 0.07, 0.07, M('#2a3040', { metalness: 0.4, roughness: 0.5 }), 42.35, 4.55, -27.4);
@@ -2191,10 +2204,10 @@ const yard = {};
   addSolid(42.66, 42.94, -27.54, -27.26);
   // лужа
   const pud = new THREE.Mesh(new THREE.CircleGeometry(1, 18), new THREE.MeshStandardMaterial({ color: '#14263c', roughness: 0.15, metalness: 0.6, transparent: true, opacity: 0.85 })); pud.rotation.x = -Math.PI / 2; pud.scale.set(1.8, 1.0, 1); pud.position.set(36.2, 0.02, -29.6); scene.add(pud);
-  // туман и портал на улицу
-  addFog(38, 1.5, -24, 11, 4.8, '#5f97ff', 0.17); addFog(46.5, 1.3, -36, 9, 4, '#5f97ff', 0.14); addFog(40, 1.8, -16.4, 9, 4.4, '#6aa6ff', 0.24);
-  const portal = new THREE.Mesh(new THREE.PlaneGeometry(2.7, 3.1), new THREE.MeshBasicMaterial({ color: '#4f8fe8', transparent: true, opacity: 0.5 })); portal.position.set(40, 1.6, -15.66); portal.rotation.y = Math.PI; scene.add(portal); yard.portal = portal;
-  glowSprite('#6aa6ff', 4.2, 0.3, 40, 1.8, -16.3);
+  // фонарик над аркой на улицу
+  box(scene, 0.3, 0.1, 0.16, M('#2a3040', { metalness: 0.4, roughness: 0.5 }), 40, 3.05, -16.2);
+  box(scene, 0.2, 0.05, 0.12, new THREE.MeshBasicMaterial({ color: '#ffe3ae' }), 40, 2.98, -16.2);
+  glowSprite('#ffcf80', 2.0, 0.32, 40, 2.95, -16.2);
 })();
 
 // ===== УЛИЦА (x 110..130, z -26..26) =====
@@ -2205,41 +2218,40 @@ const street = {};
   floorRect(115, 125, Z0, Z1, mapMat(TEX.asphalt, 5, 26), 0.011);
   floorRect(125, X1, Z0, Z1, mapMat(TEX.pavement, 2.5, 26));
   box(scene, 0.18, 0.07, 52, M('#6a7080', { roughness: 0.8 }), 115, 0.035, 0); box(scene, 0.18, 0.07, 52, M('#6a7080', { roughness: 0.8 }), 125, 0.035, 0);
-  // разметка
   const lineM = new THREE.MeshBasicMaterial({ color: '#c9c6b6' });
   for (let z = -23; z < 25; z += 4.6) { const d = mesh(new THREE.PlaneGeometry(0.14, 2.2), lineM, 120, 0.018, z); d.rotation.x = -Math.PI / 2; scene.add(d); }
   for (let k = 0; k < 6; k++) { const zb = mesh(new THREE.PlaneGeometry(1.2, 0.45), lineM, 116 + k * 1.55, 0.018, -6.2); zb.rotation.x = -Math.PI / 2; zb.rotation.z = Math.PI / 2; scene.add(zb); }
-  // стены и фасады
   wallSeg(X0 - 1, X0, Z0 - 1, Z1 + 1, 8, M('#232a40'), 0, true);
   wallSeg(X1, X1 + 1, Z0 - 1, Z1 + 1, 8, M('#232a40'), 0, true);
   wallSeg(X0 - 1, X1 + 1, Z0 - 1, Z0, 8, M('#1a2136'), 0, true);
   wallSeg(X0 - 1, X1 + 1, Z1, Z1 + 1, 8, M('#1a2136'), 0, true);
   facadePlane(facadeTex(41, 14, 4, 0.27), 52, 8, X0 + 0.04, 4, 0, Math.PI / 2);
   facadePlane(facadeTex(42, 14, 4, 0.24), 52, 8, X1 - 0.04, 4, 0, -Math.PI / 2);
-  // портал назад во двор (южный конец)
-  const backPortal = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 3.2), new THREE.MeshBasicMaterial({ color: '#3f74d8', transparent: true, opacity: 0.45 })); backPortal.position.set(120, 1.6, Z1 - 0.04); backPortal.rotation.y = Math.PI; scene.add(backPortal);
-  glowSprite('#5f97ff', 5.2, 0.3, 120, 1.8, Z1 - 0.6);
-
-  // --- магазины на западной стороне ---
+  // арка назад во двор (южный конец)
+  box(scene, 4.2, 3.2, 0.1, M('#0c1020', { roughness: 0.9 }), 120, 1.6, Z1 - 0.06);
+  box(scene, 4.4, 0.16, 0.3, M('#2a3040', { metalness: 0.4, roughness: 0.5 }), 120, 3.28, Z1 - 0.2);
+  glowSprite('#ffcf80', 2.6, 0.3, 120, 3.0, Z1 - 0.5);
+  signPlane(textTex('ВО ДВОР', { w: 110, h: 24, size: 14, color: '#ffe9c4', bg: '#2a3040' }), 1.0, 0.22, 120, 3.62, Z1 - 0.05, Math.PI);
+  // магазины на западной стороне
   const shopWin = (z, sign, col, w = 2.6) => {
     const win = new THREE.Mesh(new THREE.PlaneGeometry(w, 1.6), new THREE.MeshBasicMaterial({ color: col })); win.position.set(X0 + 0.07, 1.75, z); win.rotation.y = Math.PI / 2; scene.add(win);
     box(scene, 0.08, 1.8, w + 0.2, M('#3a3028', { roughness: 0.7 }), X0 + 0.05, 1.75, z);
     signPlane(textTex(sign, { w: 200, h: 40, size: 24, color: '#ffe8b8', bg: '#4a2618', border: '#c9974a' }), w + 0.5, 0.6, X0 + 0.09, 3.0, z, Math.PI / 2);
   };
-  shopWin(-11, 'МОЛОКО', '#d9b06a'); shopWin(-18, 'ХЛЕБ', '#c9925a'); shopWin(-22, '', '#8a6a4a', 0.01);
-  // --- киоск «СОЮЗПЕЧАТЬ» (x 110.3..112.4, z 6.55..9.45) ---
+  shopWin(-11, 'МОЛОКО', '#d9b06a'); shopWin(-18, 'ХЛЕБ', '#c9925a');
+  // киоск «СОЮЗПЕЧАТЬ»
   box(scene, 2.1, 2.5, 2.9, M('#6a7a8e', { roughness: 0.7 }), 111.35, 1.25, 8); addSolid(110.3, 112.4, 6.55, 9.45, true);
   box(scene, 2.5, 0.12, 3.3, M('#3a465a', { roughness: 0.6 }), 111.3, 2.56, 8);
   const kwin = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 1.1), new THREE.MeshBasicMaterial({ map: TEX.kiosk })); kwin.position.set(112.42, 1.5, 8); kwin.rotation.y = Math.PI / 2; scene.add(kwin);
   box(scene, 0.1, 0.42, 2.5, M('#3a465a', { roughness: 0.6 }), 112.45, 2.25, 8);
   signPlane(textTex('СОЮЗПЕЧАТЬ', { w: 220, h: 34, size: 21, color: '#fff0d0', bg: '#7a2a34' }), 2.6, 0.36, 112.53, 2.25, 8, Math.PI / 2);
   glowSprite('#ffd9a0', 2.4, 0.3, 112.7, 1.7, 8);
-  // --- автомат с газировкой (x 110.3..111.2, z 13.15..13.85) ---
-  box(scene, 0.9, 1.85, 0.72, M('#7fa8cc', { roughness: 0.5, metalness: 0.25 }), 110.75, 0.925, 13.5); addSolid(110.28, 111.22, 13.12, 13.88);
+  // автомат с газировкой
+  box(scene, 0.9, 1.85, 0.72, M('#7fa8cc', { roughness: 0.5, metalness: 0.25 }), 110.75, 0.925, 13.5); addSolid(110.28, 111.22, 13.12, 13.88, true);
   box(scene, 0.5, 0.42, 0.42, new THREE.MeshStandardMaterial({ color: '#bfe2f2', transparent: true, opacity: 0.6, roughness: 0.2 }), 110.75, 2.06, 13.5);
   box(scene, 0.06, 0.14, 0.3, M('#c9c2b0', { metalness: 0.6, roughness: 0.35 }), 111.23, 1.42, 13.35);
   signPlane(textTex('ГАЗВОДА', { w: 96, h: 22, size: 13, color: '#fff6d8', bg: '#3f6fb0' }), 0.72, 0.17, 111.22, 1.72, 13.5, Math.PI / 2);
-  // --- телефонная будка (x 110.8..112.0, z -3.1..-1.9) ---
+  // телефонная будка
   const bd = new THREE.Group(); bd.position.set(111.4, 0, -2.5);
   const bm = M('#4f8fd0', { metalness: 0.3, roughness: 0.5 });
   for (const [dx, dz] of [[-0.58, -0.58], [0.58, -0.58], [-0.58, 0.58], [0.58, 0.58]]) bd.add(mesh(new THREE.BoxGeometry(0.08, 2.3, 0.08), bm, dx, 1.15, dz));
@@ -2253,17 +2265,16 @@ const street = {};
   scene.add(bd);
   addSolid(110.8, 112.0, -3.1, -1.9, true);
   signPlane(textTex('ТЕЛЕФОН', { w: 120, h: 24, size: 14, color: '#e8f4ff', bg: '#2f5f9f' }), 1.2, 0.24, 111.4, 2.6, -1.89, 0);
-  // --- афишная тумба (112.4, 17.6) ---
+  // афишная тумба
   const tumba = new THREE.Group(); tumba.position.set(112.4, 0, 17.6);
   tumba.add(mesh(new THREE.CylinderGeometry(0.56, 0.56, 2.05, 14, 1, true), new THREE.MeshBasicMaterial({ map: TEX.poster, side: THREE.DoubleSide }), 0, 1.35, 0));
   tumba.add(mesh(new THREE.CylinderGeometry(0.6, 0.66, 0.3, 14), M('#3a3440', { roughness: 0.6 }), 0, 0.15, 0));
   tumba.add(mesh(new THREE.CylinderGeometry(0.22, 0.62, 0.24, 14), M('#3a3440', { roughness: 0.6 }), 0, 2.48, 0));
   tumba.add(mesh(new THREE.SphereGeometry(0.09, 7, 5), M('#c9974a', { metalness: 0.5, roughness: 0.4 }), 0, 2.66, 0));
   scene.add(tumba); addSolid(111.8, 113.0, 17.0, 18.2, true);
-
-  // --- троллейбус (центр 118.4, 4.4) ---
+  // троллейбус №9 (центр 118.4, 4.4)
   const tb = new THREE.Group(); tb.position.set(118.4, 0, 4.4);
-  const tbBody = M('#d4dde8', { roughness: 0.5, metalness: 0.15 }), tbBlue = M('#3f6fb0', { roughness: 0.5 }), tbDk = M('#1c2a44', { roughness: 0.3, metalness: 0.2 });
+  const tbBody = M('#d4dde8', { roughness: 0.5, metalness: 0.15 }), tbBlue = M('#3f6fb0', { roughness: 0.5 });
   tb.add(mesh(new THREE.BoxGeometry(2.4, 2.1, 9.2), tbBody, 0, 1.75, 0));
   tb.add(mesh(new THREE.BoxGeometry(2.44, 0.62, 9.24), tbBlue, 0, 0.62, 0));
   tb.add(mesh(new THREE.BoxGeometry(2.26, 0.18, 8.9), M('#b9c4d2', { roughness: 0.55 }), 0, 2.88, 0));
@@ -2271,17 +2282,15 @@ const street = {};
   for (const sx of [-1, 1]) for (const zz of [-3.2, -1.6, 0, 1.6, 3.2]) { const w = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 0.82), winBM); w.position.set(sx * 1.205, 2.08, zz); w.rotation.y = sx * Math.PI / 2; tb.add(w); }
   for (const sz of [-1, 1]) { const w = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 0.9), winBM); w.position.set(0, 2.12, sz * 4.605); w.rotation.y = sz > 0 ? 0 : Math.PI; tb.add(w); }
   for (const [wx, wz] of [[-1.08, -2.9], [1.08, -2.9], [-1.08, 2.9], [1.08, 2.9]]) { const wl = mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.26, 12), M('#14161c', { roughness: 0.7 }), wx, 0.42, wz); wl.rotation.z = Math.PI / 2; tb.add(wl); }
-  for (const sx of [-1, 1]) for (const zz of [-1.85, 2.3]) { const d = mesh(new THREE.BoxGeometry(0.08, 1.9, 1.0), M('#2c3a55', { metalness: 0.3, roughness: 0.45 }), sx * 1.215, 1.42, zz); tb.add(d); }
+  for (const sx of [-1, 1]) for (const zz of [-1.85, 2.3]) tb.add(mesh(new THREE.BoxGeometry(0.08, 1.9, 1.0), M('#2c3a55', { metalness: 0.3, roughness: 0.45 }), sx * 1.215, 1.42, zz));
   for (const sx of [-1, 1]) { const pole = mesh(new THREE.CylinderGeometry(0.035, 0.04, 2.5, 6), M('#2a2e3a', { metalness: 0.5, roughness: 0.4 }), sx * 0.45, 4.05, -3.4); pole.rotation.x = 0.62; tb.add(pole); }
   tb.add(mesh(new THREE.BoxGeometry(0.36, 0.18, 0.08), new THREE.MeshBasicMaterial({ color: '#ffd68a' }), 0, 2.42, 4.62));
   signPlane(textTex('9', { w: 40, h: 40, size: 30, color: '#ffe9b8', bg: '#243a5f' }), 0.42, 0.42, 118.4, 2.75, 9.07, 0);
   scene.add(tb);
   addSolid(117.1, 119.7, -0.3, 9.1, true);
   glowSprite('#ffd68a', 1.6, 0.3, 118.4, 2.4, 9.2);
-  // провода
   for (const wx of [118.1, 118.7]) cyl(scene, 0.014, 0.014, 52, M('#20242e', { roughness: 0.6 }), wx, 5.3, 0, 4, [Math.PI / 2, 0, 0]);
-
-  // --- фонари ---
+  // фонари
   const stLamp = (x, z, dir) => {
     cyl(scene, 0.075, 0.11, 4.9, M('#2a3040', { metalness: 0.4, roughness: 0.5 }), x, 2.45, z, 7);
     box(scene, 1.0, 0.08, 0.08, M('#2a3040', { metalness: 0.4, roughness: 0.5 }), x + dir * 0.48, 4.85, z);
@@ -2293,8 +2302,7 @@ const street = {};
     return pl;
   };
   street.lamps = [stLamp(115.5, -14, 1), stLamp(124.5, 1.5, -1), stLamp(115.5, 14, 1)];
-
-  // --- остановка (восточный тротуар) ---
+  // остановка
   const stopG = new THREE.Group(); stopG.position.set(127.6, 0, 12.5);
   for (const dz of [-1.6, 1.6]) stopG.add(mesh(new THREE.BoxGeometry(0.08, 2.3, 0.08), M('#4a566c', { metalness: 0.4, roughness: 0.5 }), 0.7, 1.15, dz));
   stopG.add(mesh(new THREE.BoxGeometry(1.7, 0.1, 3.6), M('#4a566c', { metalness: 0.4, roughness: 0.5 }), 0, 2.36, 0));
@@ -2304,8 +2312,7 @@ const street = {};
   scene.add(stopG);
   signPlane(textTex('9', { w: 36, h: 36, size: 26, color: '#fff', bg: '#3f6fb0' }), 0.34, 0.34, 126.66, 3.0, 10.6, 0);
   addSolid(128.1, 128.5, 10.9, 14.1); addSolid(126.55, 126.85, 10.46, 10.74);
-
-  // --- УНИВЕРМАГ на восточной стороне ---
+  // УНИВЕРМАГ на восточной стороне
   const eX = X1 - 0.06;
   signPlane(textTex('УНИВЕРМАГ «ГОЛУБОЙ»', { w: 340, h: 56, size: 32, color: '#d8eeff', bg: '#0f2a55', border: '#63a8ff' }), 8.4, 1.4, eX - 0.05, 4.7, -6, -Math.PI / 2);
   glowSprite('#4f97ff', 7.5, 0.3, eX - 0.5, 4.7, -6);
@@ -2313,28 +2320,21 @@ const street = {};
   box(scene, 1.5, 0.18, 5.6, M('#3a4668', { roughness: 0.6 }), eX - 0.45, 3.45, -6);
   for (const dz of [-0.68, 0.68]) {
     const dr = new THREE.Mesh(new THREE.PlaneGeometry(1.28, 2.6), new THREE.MeshBasicMaterial({ color: '#3f74c2' })); dr.position.set(eX - 0.04, 1.3, -6 + dz); dr.rotation.y = -Math.PI / 2; scene.add(dr);
-    box(scene, 0.05, 2.6, 0.07, M('#c9974a', { metalness: 0.5, roughness: 0.4 }), eX - 0.08, 1.3, -6 + dz * 0.12 + (dz < 0 ? 0.52 : -0.52));
     box(scene, 0.05, 2.7, 0.08, M('#c9a25a', { metalness: 0.5, roughness: 0.4 }), eX - 0.07, 1.35, -6 + dz * 1.0);
   }
   box(scene, 1.3, 0.16, 4.9, M('#c9a25a', { metalness: 0.5, roughness: 0.4 }), eX - 0.1, 2.68, -6);
-  // витрины по бокам
   for (const zz of [4.5, -16]) { const w = new THREE.Mesh(new THREE.PlaneGeometry(3.0, 1.9), new THREE.MeshBasicMaterial({ map: TEX.mannequinWin })); w.position.set(eX - 0.03, 1.8, zz); w.rotation.y = -Math.PI / 2; scene.add(w); box(scene, 0.08, 2.1, 3.2, M('#3a4668', { roughness: 0.6 }), eX + 0.02, 1.8, zz); }
   glowSprite('#5f97ff', 4.4, 0.26, eX - 0.7, 1.8, -6);
-
-  // --- туман на улице ---
-  addFog(113, 1.6, 14, 12, 5, '#5f97ff', 0.16); addFog(126.5, 1.9, 6, 11, 4.5, '#5f97ff', 0.15);
-  addFog(120, 2.0, -11, 14, 5.2, '#66a0ff', 0.17); addFog(117, 1.3, -20, 11, 4.2, '#5f97ff', 0.16);
-  addFog(124, 1.5, 21, 11, 4.6, '#5f97ff', 0.14); addFog(127.6, 1.7, -6, 7.5, 4.2, '#7fb0ff', 0.22);
-  addFog(118, 1.8, 1, 12, 4.6, '#5f97ff', 0.13);
-
-  // --- силуэт Кукольника у универмага ---
-  const ps = makePuppeteer(); ps.position.set(128.7, 0, -7.2); ps.rotation.y = -Math.PI / 2 - 0.5; ps.visible = false; scene.add(ps); street.puppet = ps;
+  // фонари на перекрёстке у магазина
+  box(scene, 0.34, 0.1, 0.2, M('#2a3040', { metalness: 0.4, roughness: 0.5 }), eX - 0.2, 3.2, -6.4);
+  box(scene, 0.24, 0.06, 0.14, new THREE.MeshBasicMaterial({ color: '#ffe3ae' }), eX - 0.2, 3.14, -6.4);
+  glowSprite('#ffcf80', 2.2, 0.34, eX - 0.3, 3.1, -6.4);
 })();
 
-// ===== УНИВЕРМАГ «ГОЛУБОЙ» (зал x 194..206, z -8..10; подсобка x 198..206, z -16..-8; главная витрина x 188..198, z -20..-12) =====
+// ===== УНИВЕРМАГ «ГОЛУБОЙ» (зал x 194..206, z -8..10; подсобка x 198..206, z -16..-8; подвал x 188..198, z -20..-12) =====
 const store = {};
 (function buildStore() {
-  // --- ЗАЛ ВИТРИН ---
+  // --- ЗАЛ ---
   floorRect(194, 206, -8, 10, mapMat(TEX.storeFloor, 6, 9));
   ceilRect(194, 206, -8, 10, stdMat({ color: '#d8d0c4', roughness: 0.95 }), 3.6);
   const wallCream = stdMat({ color: '#c9bfae', roughness: 0.92 }), wallTrim = M('#b08a4a', { metalness: 0.4, roughness: 0.45 });
@@ -2343,7 +2343,6 @@ const store = {};
   wallSeg(193, 207, 10, 10.5, 3.6, wallCream);
   wallSeg(194, 198.8, -9, -8, 3.6, wallCream);
   wallSeg(201.2, 206, -9, -8, 3.6, wallCream);
-  // колонны
   for (const [cx, cz] of [[195.5, 6.8], [204.5, 6.8], [195.5, -4.6], [204.5, -4.6]]) {
     box(scene, 0.55, 3.6, 0.55, stdMat({ color: '#d6ccb8', roughness: 0.8 }), cx, 1.8, cz);
     box(scene, 0.7, 0.24, 0.7, wallTrim, cx, 0.12, cz); box(scene, 0.7, 0.2, 0.7, wallTrim, cx, 3.42, cz);
@@ -2356,37 +2355,23 @@ const store = {};
   const podM = M('#3a2c38', { roughness: 0.7 }), goldM = M('#c9a25a', { metalness: 0.55, roughness: 0.4 });
   const mkPodium = (x0, x1, z0, z1, h = 0.26) => { box(scene, x1 - x0, h, z1 - z0, podM, (x0 + x1) / 2, h / 2, (z0 + z1) / 2); box(scene, x1 - x0 + 0.06, 0.05, z1 - z0 + 0.06, goldM, (x0 + x1) / 2, h - 0.02, (z0 + z1) / 2); addSolid(x0, x1, z0, z1); };
   mkPodium(194.05, 195.0, 2.2, 5.9);
-  const mBlue = M('#6fb1e6', { roughness: 0.85 });
-  [[3.0, 0], [4.05, 0.4], [5.1, -0.3]].forEach(([zz, ry], i) => { const m = makeMannequin({ top: '#8ecbf2', skirt: '#8ecbf2' }); m.position.set(194.55, 0.26, zz); m.rotation.y = Math.PI / 2 + ry * 0.3; scene.add(m); });
+  [[3.0, 0], [4.05, 0.4], [5.1, -0.3]].forEach(([zz, ry]) => { const m = makeMannequin({ top: '#8ecbf2', skirt: '#8ecbf2' }); m.position.set(194.55, 0.26, zz); m.rotation.y = Math.PI / 2 + ry * 0.3; scene.add(m); });
   const glowW1 = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 2.8), new THREE.MeshBasicMaterial({ color: '#4f8fe0', transparent: true, opacity: 0.32 })); glowW1.position.set(194.04, 1.65, 4.05); glowW1.rotation.y = Math.PI / 2; scene.add(glowW1);
   signPlane(textTex('ГОЛУБАЯ КОЛЛЕКЦИЯ', { w: 240, h: 34, size: 19, color: '#e8f4ff', bg: '#2f5f9f' }), 2.9, 0.38, 194.07, 3.16, 4.05, Math.PI / 2);
   mkPodium(194.05, 195.0, -5.6, -1.2);
-  [[-4.8, 0.2, '#b08a5a', '#7a5a3a', true], [-3.5, -0.2, '#8a5a6a', '#6a4a5a', false], [-2.1, 0.3, '#7a8090', '#4a5262', true]].forEach(([zz, ry, top, sk, hat]) => { const m = makeMannequin({ top: sk, skirt: sk, hat: hat ? '#3a3038' : null }); m.position.set(194.55, 0.26, zz); m.rotation.y = Math.PI / 2 + ry * 0.3; scene.add(m); });
+  [[-4.8, 0.2, '#7a5a3a', true], [-3.5, -0.2, '#6a4a5a', false], [-2.1, 0.3, '#4a5262', true]].forEach(([zz, ry, sk, hat]) => { const m = makeMannequin({ top: sk, skirt: sk, hat: hat ? '#3a3038' : null }); m.position.set(194.55, 0.26, zz); m.rotation.y = Math.PI / 2 + ry * 0.3; scene.add(m); });
   const glowW2 = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 2.8), new THREE.MeshBasicMaterial({ color: '#d88a9a', transparent: true, opacity: 0.22 })); glowW2.position.set(194.04, 1.65, -3.4); glowW2.rotation.y = Math.PI / 2; scene.add(glowW2);
   signPlane(textTex('ОСЕННИЙ ГАРДЕРОБ', { w: 240, h: 34, size: 19, color: '#ffeede', bg: '#7a3a4a' }), 2.9, 0.38, 194.07, 3.16, -3.4, Math.PI / 2);
-  // центральный подиум с 4 манекенами (один — в зелёной куртке)
+  // центральный подиум с 4 манекенами
   mkPodium(198.45, 202.35, 0.45, 2.15, 0.28);
   const mpod = (x, ry, opt) => { const m = makeMannequin(opt); m.position.set(x, 0.28, 1.3); m.rotation.y = ry; scene.add(m); return m; };
-  mpod(198.95, 0.25, { top: '#7a8aa0' });
-  mpod(199.9, -0.15, { top: '#c46a7a' });
-  const mGreen = mpod(200.9, 0.1, { jacket: '#5f7a44' });
-  mpod(201.85, -0.2, { top: '#d8d2c4' });
-  // зелёная куртка: карман с ключом (маленькая бирка)
-  const keyTag = box(scene, 0.05, 0.09, 0.02, M('#e8c26a', { metalness: 0.5, roughness: 0.4, emissive: '#6a4a12', emissiveIntensity: 0.4 }), 201.06, 1.02, 1.47); store.keyTag = keyTag;
-  // касса
+  mpod(198.95, 0.25, { top: '#7a8aa0' }); mpod(199.9, -0.15, { top: '#c46a7a' }); mpod(200.9, 0.1, { jacket: '#5f7a44' }); mpod(201.85, -0.2, { top: '#d8d2c4' });
+  // касса (закрыта)
   box(scene, 2.0, 1.05, 0.65, M('#5a3d2a', { roughness: 0.75 }), 203.9, 0.525, 8.6); addSolid(202.9, 204.9, 8.27, 8.93);
   box(scene, 0.5, 0.34, 0.4, M('#7a8088', { metalness: 0.4, roughness: 0.45 }), 204.1, 1.25, 8.6);
-  for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) box(scene, 0.06, 0.03, 0.06, M('#e8e0cc', { roughness: 0.6 }), 203.95 + c * 0.1, 1.45, 8.5 + r * 0.1);
   signPlane(textTex('КАССА', { w: 90, h: 24, size: 14, color: '#ffe9c4', bg: '#5a3a26' }), 0.8, 0.22, 203.9, 2.0, 8.93, 0);
-  // вывеска «ПОДСОБКА» над дверью
+  // вывеска «ПОДСОБКА» над проёмом
   signPlane(textTex('ПОДСОБКА', { w: 140, h: 26, size: 15, color: '#ffe9c8', bg: '#2a2438' }), 1.15, 0.24, 200, 2.75, -7.95, 0);
-  // дверь в подсобку (открывается ключом)
-  store.backDoor = new THREE.Group(); store.backDoor.position.set(198.9, 0, -8.5);
-  store.backDoor.add(mesh(new THREE.BoxGeometry(2.2, 2.5, 0.09), M('#4a3524', { roughness: 0.8 }), 1.1, 1.25, 0));
-  store.backDoor.add(mesh(new THREE.BoxGeometry(0.26, 0.4, 0.03), M('#9fc6e0', { transparent: true, opacity: 0.5, roughness: 0.2 }), 1.1, 1.75, 0.06));
-  store.backDoor.add(mesh(new THREE.BoxGeometry(0.06, 0.16, 0.06), M('#d8b25c', { metalness: 0.6, roughness: 0.4 }), 1.95, 1.15, 0.09));
-  scene.add(store.backDoor);
-  store.backSolid = addSolid(198.8, 201.2, -8.6, -8.4);
   // люстры и свет зала
   const chandelier = (cx, cz) => {
     cyl(scene, 0.02, 0.02, 0.5, goldM, cx, 3.35, cz, 6);
@@ -2402,8 +2387,8 @@ const store = {};
   floorRect(198, 206, -16, -8, mapMat(TEX.parquet, 4, 4));
   ceilRect(198, 206, -16, -8, stdMat({ color: '#9a94a0', roughness: 0.95 }), 3.2);
   const wallBack = stdMat({ color: '#8a8094', roughness: 0.92 });
-  wallSeg(197, 198, -16.5, -14.6, 3.2, wallBack);
-  wallSeg(197, 198, -12.6, -8, 3.2, wallBack);
+  wallSeg(197, 198, -16.5, -14.65, 3.2, wallBack);
+  wallSeg(197, 198, -12.55, -8, 3.2, wallBack);
   wallSeg(198, 206, -16.5, -16, 3.2, wallBack);
   wallSeg(206, 207, -16.5, -9, 3.2, wallBack);
   // полки с коробками (восточная стена)
@@ -2415,7 +2400,6 @@ const store = {};
     box(scene, 1.9, 0.08, 0.78, tableM, x, 0.78, z);
     for (const [dx, dz] of [[-0.85, -0.3], [0.85, -0.3], [-0.85, 0.3], [0.85, 0.3]]) box(scene, 0.07, 0.78, 0.07, tableM, x + dx, 0.39, z + dz);
     addSolid(x - 0.95, x + 0.95, z - 0.4, z + 0.4);
-    // машинка
     const sm = new THREE.Group(); sm.position.set(x + 0.25, 0.82, z);
     sm.add(mesh(new THREE.BoxGeometry(0.52, 0.1, 0.34), M('#2a2c34', { metalness: 0.4, roughness: 0.45 }), 0, 0.05, 0));
     sm.add(mesh(new THREE.BoxGeometry(0.52, 0.1, 0.14), M('#2a2c34', { metalness: 0.4, roughness: 0.45 }), 0.1, 0.28, -0.1));
@@ -2423,7 +2407,6 @@ const store = {};
     const wheel = mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.04, 12), M('#b8b2a0', { metalness: 0.5, roughness: 0.4 }), 0.36, 0.26, -0.02); wheel.rotation.x = Math.PI / 2; sm.add(wheel);
     sm.add(mesh(new THREE.ConeGeometry(0.045, 0.14, 7), M(['#d86a8a', '#6a9ad8', '#e0c46a'][Math.floor(Math.random() * 3)], { roughness: 0.6 }), 0.14, 0.4, -0.1));
     scene.add(sm);
-    // ткань на столе
     const cl = mesh(new THREE.BoxGeometry(0.7, 0.02, 0.5), M(['#6fa8d8', '#d88a9a', '#c9b280'][Math.floor(Math.random() * 3)], { roughness: 0.9 }), x - 0.45, 0.83, z + 0.05); cl.rotation.y = 0.22; scene.add(cl);
     box(scene, 0.36, 0.05, 0.36, M('#7a5a3c', { roughness: 0.8 }), x - 0.15, 0.48, z + 0.62); box(scene, 0.06, 0.46, 0.06, M('#4a3a2c'), x - 0.15, 0.24, z + 0.62);
   };
@@ -2432,78 +2415,92 @@ const store = {};
   [['#6fa8d8', 198.55, -8.55, 0.15], ['#d88a9a', 199.05, -8.5, -0.1], ['#c9b280', 199.55, -8.58, 0.05], ['#8a9ad0', 200.05, -8.5, -0.12]].forEach(([c, x, z, tilt]) => { const r = mesh(new THREE.CylinderGeometry(0.13, 0.13, 1.65, 10), M(c, { roughness: 0.9 }), x, 0.825, z); r.rotation.z = tilt; scene.add(r); });
   addSolid(198.3, 200.3, -8.95, -8.25);
   // трельяж
-  const tri = new THREE.Group(); tri.position.set(200.6, 0, -15.9);
+  const tri = new THREE.Group(); tri.position.set(200.9, 0, -15.9);
   tri.add(mesh(new THREE.BoxGeometry(1.1, 1.9, 0.08), M('#5a3d2a', { roughness: 0.75 }), 0, 1.15, 0));
   tri.add(mesh(new THREE.BoxGeometry(0.86, 1.6, 0.04), new THREE.MeshStandardMaterial({ color: '#a8c8e0', metalness: 0.7, roughness: 0.15 }), 0, 1.15, 0.05));
   for (const sx of [-1, 1]) { const w = mesh(new THREE.BoxGeometry(0.5, 1.5, 0.04), new THREE.MeshStandardMaterial({ color: '#a8c8e0', metalness: 0.7, roughness: 0.15 }), sx * 0.72, 1.1, 0.14); w.rotation.y = sx * 0.45; tri.add(w); const fr = mesh(new THREE.BoxGeometry(0.56, 1.58, 0.05), M('#5a3d2a', { roughness: 0.75 }), sx * 0.73, 1.1, 0.11); fr.rotation.y = sx * 0.45; tri.add(fr); }
-  scene.add(tri); addSolid(199.6, 201.6, -16.0, -15.6);
-  // манекен-портной
+  scene.add(tri); addSolid(199.9, 201.9, -16.0, -15.6);
   const mb = makeMannequin({ top: '#8a7a9a' }); mb.position.set(200.5, 0, -13.6); mb.rotation.y = 0.4; scene.add(mb);
-  // щиток «СОФИТЫ» на западной стене
-  const sp = new THREE.Group(); sp.position.set(198.08, 1.5, -15.2);
-  sp.add(mesh(new THREE.BoxGeometry(0.14, 0.78, 0.6), M('#6a7078', { metalness: 0.4, roughness: 0.5 }), 0, 0, 0));
-  const lever = mesh(new THREE.BoxGeometry(0.1, 0.3, 0.1), M('#c9443a', { roughness: 0.5 }), 0.1, 0.1, 0); lever.rotation.z = 0.5; sp.add(lever);
-  scene.add(sp); store.lever = lever;
-  signPlane(textTex('СОФИТЫ', { w: 90, h: 22, size: 13, color: '#ffe9c8', bg: '#3a3440' }), 0.66, 0.17, 198.17, 2.02, -15.2, Math.PI / 2);
-  // дверь в главную витрину (проём x=198, z -14.6..-12.6) — указатель
-  signPlane(textTex('ГЛАВНАЯ ВИТРИНА →', { w: 200, h: 26, size: 14, color: '#ffe9c8', bg: '#3a2440' }), 1.6, 0.22, 198.03, 2.65, -13.6, -Math.PI / 2);
-  // силуэт в углу подсобки (исчезает при свете)
-  const pb = makePuppeteer(); pb.position.set(204.8, 0, -15.2); pb.rotation.y = -1.9; scene.add(pb); store.puppetBack = pb;
-  // свет подсобки (включается с софитами)
-  store.back = new THREE.PointLight('#dbe6ff', 0, 13, 2); store.back.position.set(202.4, 2.6, -12); scene.add(store.back);
+  // дверь в ПОДВАЛ (западная стена, проём z -14.65..-12.55)
+  store.baseDoor = new THREE.Group(); store.baseDoor.position.set(198.0, 0, -14.65);
+  const bdl = mesh(new THREE.BoxGeometry(0.12, 2.1, 2.1), M('#3f4452', { metalness: 0.35, roughness: 0.6 }), 0, 1.05, 1.05); store.baseDoor.add(bdl);
+  store.baseDoor.add(mesh(new THREE.BoxGeometry(0.05, 0.16, 0.08), M('#b8b2a0', { metalness: 0.6, roughness: 0.4 }), 0.08, 1.05, 1.85));
+  store.baseDoor.add(mesh(new THREE.BoxGeometry(0.14, 0.06, 2.14), M('#2a2e3a', { roughness: 0.6 }), 0, 2.12, 1.05));
+  scene.add(store.baseDoor);
+  store.baseSolid = addSolid(197.86, 198.18, -14.68, -12.52, true);
+  signPlane(textTex('ПОДВАЛ', { w: 120, h: 24, size: 14, color: '#ffd9a8', bg: '#2a2430', border: '#7a5a3a' }), 1.1, 0.22, 198.21, 2.42, -13.6, Math.PI / 2);
+  // ключ от подвала на гвоздике (у двери)
+  box(scene, 0.03, 0.1, 0.03, M('#8a8a90', { metalness: 0.6, roughness: 0.4 }), 198.12, 1.66, -11.7);
+  const bk = new THREE.Group(); bk.position.set(198.14, 1.52, -11.7);
+  const goldK = M('#e0b85a', { metalness: 0.7, roughness: 0.3, emissive: '#6a4a12', emissiveIntensity: 0.35 });
+  const kr = mesh(new THREE.TorusGeometry(0.07, 0.022, 6, 10), goldK, 0, 0.12, 0); kr.rotation.y = Math.PI / 2; bk.add(kr);
+  bk.add(mesh(new THREE.BoxGeometry(0.035, 0.24, 0.045), goldK, 0, -0.05, 0));
+  bk.add(mesh(new THREE.BoxGeometry(0.035, 0.05, 0.11), goldK, 0, -0.13, 0.04));
+  bk.add(mesh(new THREE.BoxGeometry(0.035, 0.05, 0.08), goldK, 0, -0.06, 0.03));
+  scene.add(bk); store.basementKey = bk;
+  // свет подсобки
+  store.back = new THREE.PointLight('#ffe2b8', 6, 12, 2); store.back.position.set(202.4, 2.6, -12); scene.add(store.back);
 
-  // --- ГЛАВНАЯ ВИТРИНА (x 188..198, z -20..-12) ---
-  floorRect(188, 198, -20, -12, stdMat({ color: '#241d33', roughness: 0.95 }));
-  ceilRect(188, 198, -20, -12, stdMat({ color: '#1b1628', roughness: 0.95 }), 3.6);
-  const wallShow = stdMat({ color: '#2c2440', roughness: 0.92 });
-  wallSeg(187, 188, -21, -11.5, 3.6, wallShow);
-  wallSeg(187, 198, -21, -20, 3.6, wallShow);
-  wallSeg(187, 198, -12, -11.5, 3.6, wallShow);
-  wallSeg(197, 198, -12.6, -8, 3.2, wallShow);
-  wallSeg(197, 198, -16.5, -14.6, 3.2, wallShow);
-  // подиум
-  box(scene, 7.8, 0.34, 1.7, M('#3a2c44', { roughness: 0.7 }), 192.9, 0.17, -19.1);
-  box(scene, 7.86, 0.06, 1.76, goldM, 192.9, 0.32, -19.1);
-  addSolid(189.0, 196.8, -19.95, -18.25);
-  // бордовые шторы по бокам
-  for (const xx of [189.3, 196.5]) { const cur = box(scene, 0.35, 3.3, 0.6, M('#5a1f2c', { roughness: 0.95 }), xx, 1.65, -19.85); cur.rotation.y = 0.2; }
-  // манекены в чёрных худи (5 штук + Кирилл)
-  [189.75, 191.0, 192.3, 194.9, 196.1].forEach((xx, i) => { const m = makeMannequin({ jacket: '#22242d' }); m.position.set(xx, 0.34, -19.05); m.rotation.y = (i - 2) * 0.12; scene.add(m); });
-  // Кирилл среди манекенов
+  // --- ПОДВАЛ (x 188..198, z -20..-12, потолок 2.5) ---
+  floorRect(188, 198, -20, -12, mapMat(TEX.concrete, 4, 4), 0.011);
+  ceilRect(188, 198, -20, -12, stdMat({ color: '#1d1c24', roughness: 0.95 }), 2.5);
+  const brickR = mapMat(TEX.brick, 3, 1.3), brickR2 = mapMat(TEX.brick, 4, 1.3);
+  wallSeg(187, 188, -21, -11.5, 2.6, brickR2);
+  wallSeg(187, 198, -21, -20, 2.6, brickR);
+  wallSeg(187, 198, -12, -11.5, 2.6, brickR);
+  wallSeg(197, 198, -12.55, -8, 2.6, brickR2);
+  wallSeg(197, 198, -16.5, -14.65, 2.6, brickR2);
+  wallSeg(197, 198, -14.65, -12.55, 0.5, brickR2, 2.1, true); // перемычка над дверью
+  // трубы под потолком и у стен
+  const pipeM = M('#5a4a3c', { metalness: 0.45, roughness: 0.55 }), pipeM2 = M('#3c4652', { metalness: 0.45, roughness: 0.55 });
+  for (const [zz, yy, r, m] of [[-13.2, 2.32, 0.07, pipeM], [-16.4, 2.36, 0.055, pipeM2], [-18.6, 2.3, 0.075, pipeM]]) cyl(scene, r, r, 9.9, m, 192.6, yy, zz, 7, [0, 0, Math.PI / 2]);
+  cyl(scene, 0.07, 0.07, 2.5, pipeM, 188.2, 1.25, -18.7, 7);
+  cyl(scene, 0.06, 0.06, 2.5, pipeM, 196.8, 1.25, -15.0, 7);
+  const valve = mesh(new THREE.TorusGeometry(0.13, 0.03, 6, 10), M('#8a3a36', { metalness: 0.4, roughness: 0.5 }), 196.78, 1.5, -15.0); valve.rotation.y = Math.PI / 2; scene.add(valve);
+  // стеллаж с хламом (северная стена)
+  box(scene, 3.6, 0.08, 0.55, M('#4a3624', { roughness: 0.85 }), 190.2, 2.0, -19.6); box(scene, 3.6, 0.08, 0.55, M('#4a3624', { roughness: 0.85 }), 190.2, 1.3, -19.6); box(scene, 3.6, 0.08, 0.55, M('#4a3624', { roughness: 0.85 }), 190.2, 0.6, -19.6);
+  for (const xx of [188.5, 190.2, 191.9]) box(scene, 0.1, 2.1, 0.55, M('#3a2a1c', { roughness: 0.85 }), xx, 1.05, -19.6);
+  const jr = seeded(51);
+  for (let i = 0; i < 12; i++) { const xx = 188.8 + i * 0.27, lv = i % 3; const h = 0.24 + jr() * 0.2; box(scene, 0.22, h, 0.3, M(['#7a6a4a', '#5a6a7a', '#8a5a4a', '#6a7a5a'][i % 4], { roughness: 0.85 }), xx + 0.1, 0.65 + lv * 0.7 + h / 2, -19.55); }
+  addSolid(188.4, 192.0, -20, -19.3);
+  // верстак у южной стены
+  box(scene, 2.0, 0.09, 0.75, M('#5a4630', { roughness: 0.85 }), 190.4, 0.86, -12.55);
+  for (const [dx, dz] of [[-0.9, -0.3], [0.9, -0.3], [-0.9, 0.3], [0.9, 0.3]]) box(scene, 0.08, 0.84, 0.08, M('#4a3624', { roughness: 0.85 }), 190.4 + dx, 0.42, -12.55 + dz);
+  addSolid(189.38, 191.42, -12.95, -12.15);
+  for (const [dx, c] of [[-0.7, '#c9b68a'], [-0.45, '#b8a070'], [-0.2, '#d8c8a0']]) { const coil = mesh(new THREE.TorusGeometry(0.1, 0.035, 6, 10), M(c, { roughness: 0.95 }), 190.4 + dx, 0.95, -12.55); coil.rotation.x = Math.PI / 2; scene.add(coil); }
+  box(scene, 0.34, 0.24, 0.24, M('#7a8a4a', { metalness: 0.3, roughness: 0.6 }), 190.95, 1.03, -12.55);
+  box(scene, 0.5, 0.06, 0.05, M('#c8ccd2', { metalness: 0.7, roughness: 0.3 }), 189.85, 0.94, -12.42);
+  // ящики и бочка
+  box(scene, 0.8, 0.7, 0.8, M('#6a5236', { roughness: 0.9 }), 189.3, 0.35, -18.2); box(scene, 0.7, 0.6, 0.7, M('#7a6244', { roughness: 0.9 }), 189.6, 1.0, -18.4); box(scene, 0.75, 0.65, 0.75, M('#5f4a30', { roughness: 0.9 }), 194.4, 0.3, -12.6);
+  addSolid(188.85, 189.95, -18.85, -17.65); addSolid(193.95, 194.85, -13.0, -12.2);
+  // лампочка под потолком
+  store.basement = new THREE.PointLight('#ffd38a', 10, 13, 2); store.basement.position.set(192.4, 2.05, -16.3); scene.add(store.basement);
+  cyl(scene, 0.012, 0.012, 0.42, M('#1c1a1e'), 192.4, 2.3, -16.3, 5);
+  const bulb = mesh(new THREE.SphereGeometry(0.09, 8, 6), new THREE.MeshBasicMaterial({ color: '#ffe3ae' }), 192.4, 2.06, -16.3); scene.add(bulb);
+  glowSprite('#ffd08a', 2.6, 0.4, 192.4, 2.04, -16.3);
+  // Кирилл у трубы
+  const kp = cyl(scene, 0.07, 0.07, 2.55, pipeM2, 192.4, 1.27, -18.75, 7);
   const kg = figure(C.coat, C.pants, C.hairD, false, true); styleKirill(kg);
-  const kirillShow = new THREE.Group(); kirillShow.position.set(193.6, 0.34, -19.05); kirillShow.add(kg); scene.add(kirillShow);
-  store.kirill = kirillShow;
-  // софиты (корпуса + линзы + свет)
-  store.spotMats = [];
-  for (const [sx, sz] of [[190.6, -16.4], [192.8, -16.4], [195.0, -16.4]]) {
-    box(scene, 0.5, 0.16, 0.24, M('#22202c', { metalness: 0.4, roughness: 0.5 }), sx, 3.48, sz);
-    const lens = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.04, 0.18), new THREE.MeshBasicMaterial({ color: '#3a3328' })); lens.position.set(sx, 3.39, sz); scene.add(lens); store.spotMats.push(lens.material);
-  }
-  store.spot1 = new THREE.PointLight('#ffe4b8', 0, 11, 2); store.spot1.position.set(191.2, 3.25, -17.0); scene.add(store.spot1);
-  store.spot2 = new THREE.PointLight('#ffe4b8', 0, 11, 2); store.spot2.position.set(194.4, 3.25, -17.0); scene.add(store.spot2);
-  signPlane(textTex('ОСЕННЯЯ КОЛЛЕКЦИЯ', { w: 260, h: 36, size: 20, color: '#ffe9c4', bg: '#2a1c38', border: '#c9a25a' }), 3.4, 0.46, 192.9, 3.05, -19.94, 0);
-  // Кукольник в зале витрины (появляется при пробуждении)
-  const ps = makePuppeteer(); ps.position.set(196.2, 0, -15.4); ps.rotation.y = -2.2; ps.visible = false; scene.add(ps); store.puppetShow = ps;
-  glowSprite('#7fb0ff', 5.0, 0.22, 192.9, 1.3, -17.6);
+  store.kirill = new THREE.Group(); store.kirill.position.set(192.4, 0, -18.15); store.kirill.rotation.y = 0.12; store.kirill.add(kg); scene.add(store.kirill);
+  const ropeM = M('#c9b68a', { roughness: 0.95 });
+  store.ropes = new THREE.Group();
+  for (const [yy, rr] of [[1.08, 0.36], [0.86, 0.38], [1.28, 0.34]]) { const rope = mesh(new THREE.TorusGeometry(rr, 0.035, 6, 12), ropeM, 192.4, yy, -18.28); rope.rotation.x = Math.PI / 2; rope.scale.set(1.05, 1.05, 0.52); store.ropes.add(rope); }
+  scene.add(store.ropes);
+  // маньяк (появляется при развязывании)
+  store.maniac = makeManiac(); store.maniac.position.set(195.2, 0, -18.3); store.maniac.rotation.y = -1.25; store.maniac.visible = false; scene.add(store.maniac);
+  // ступеньки к выходу из подвала
+  box(scene, 0.9, 0.1, 0.5, M('#4a4a54', { roughness: 0.9 }), 197.2, 0.05, -13.6);
+  box(scene, 0.9, 0.2, 0.3, M('#3a3a44', { roughness: 0.9 }), 197.3, 0.1, -13.6);
 })();
 
-// ===== Сюжет, взаимодействия, обновление =====
+// ===== Сюжет, взаимодействия, обновление (версия 2: Кирилл ушёл в магазин — его украл маньяк) =====
 let lastZone = '', lastGoal = '', lastClock = '';
-let wakening = 0, doorAnim = null;
 const clueSprites = [];
 
 // дополнительные объекты истории
 catBowl = makeCat(1.0); catBowl.position.set(2.05, 0.05, 4.12); catBowl.visible = false; scene.add(catBowl);
-const kirillHome = figure(C.coat, C.pants, C.hairD, false, true); styleKirill(kirillHome);
-kirillHome.position.set(6.3, 0, 1.78); kirillHome.rotation.y = -1.0; scene.add(kirillHome);
 const kirillEpi = figure(C.coat, C.pants, C.hairD, false, true); styleKirill(kirillEpi);
 kirillEpi.position.set(-4.75, 0, 3.85); kirillEpi.rotation.y = Math.PI - 0.15; kirillEpi.visible = false; scene.add(kirillEpi);
-const kukA = makePuppeteer(); kukA.position.set(4.6, 0, 2.35); kukA.rotation.y = -0.9; kukA.visible = false; scene.add(kukA);
-const wrapG = new THREE.Group(); wrapG.position.set(4.5, 0.03, 2.75); wrapG.rotation.y = 0.5;
-wrapG.add(mesh(new THREE.BoxGeometry(0.17, 0.025, 0.11), M('#c43f62', { roughness: 0.6 }), 0, 0, 0));
-wrapG.add(mesh(new THREE.BoxGeometry(0.1, 0.03, 0.06), M('#e8c26a', { roughness: 0.6 }), 0.02, 0.008, 0.01));
-wrapG.add(mesh(new THREE.BoxGeometry(0.08, 0.02, 0.07), M('#d8d2c6', { roughness: 0.5, metalness: 0.4 }), -0.03, -0.004, -0.03));
-wrapG.visible = false; scene.add(wrapG);
 
 // указатели-подсветки для «голубого чутья»
 function addClue(x, y, z, active) {
@@ -2520,27 +2517,25 @@ function zoneName() {
   if (x < 160) return 'Улица';
   if (z > -8.5) return 'Универмаг';
   if (x >= 198) return 'Подсобка';
-  return 'Главная витрина';
+  return 'Подвал';
 }
-const ZONE_TITLES = { 'Квартира': 'КВАРТИРА В ХРУЩЁВКЕ', 'Подъезд': 'ПОДЪЕЗД', 'Двор': 'ДВОР-КОЛОДЕЦ', 'Улица': 'НОЧНАЯ УЛИЦА', 'Универмаг': 'УНИВЕРМАГ «ГОЛУБОЙ»', 'Подсобка': 'ПОДСОБКА · АТЕЛЬЕ', 'Главная витрина': 'ГЛАВНАЯ ВИТРИНА' };
+const ZONE_TITLES = { 'Квартира': 'КВАРТИРА В ХРУЩЁВКЕ', 'Подъезд': 'ПОДЪЕЗД', 'Двор': 'ДВОР-КОЛОДЕЦ', 'Улица': 'НОЧНАЯ УЛИЦА', 'Универмаг': 'УНИВЕРМАГ «ГОЛУБОЙ»', 'Подсобка': 'ПОДСОБКА · АТЕЛЬЕ', 'Подвал': 'ПОДВАЛ' };
 function zoneTitle() { return ZONE_TITLES[zoneName()] || zoneName().toUpperCase(); }
 function goalText() {
   if (F.final) return 'ДЕЛО ЗАКРЫТО';
-  if (F.woke) return 'ОБНЯТЬ КИРИЛЛА';
-  if (F.found) return 'РАЗБУДИ КИРИЛЛА';
-  if (F.inStore) {
-    if (!F.key) return 'НАЙДИ КЛЮЧ ОТ ПОДСОБКИ';
-    if (!F.backOpen) return 'ОТКРОЙ ПОДСОБКУ';
-    if (!F.light) return 'ВКЛЮЧИ СОФИТЫ В ПОДСОБКЕ';
-    return 'НАЙДИ КИРИЛЛА В ГЛАВНОЙ ВИТРИНЕ';
-  }
-  if (F.catastrophe) {
-    if (!F.dvor) return zoneName() === 'Квартира' ? 'ВЫЙДИ ИЗ КВАРТИРЫ' : 'НАЙДИ ДВОРНИКА ВО ДВОРЕ';
+  if (F.missing) {
+    const zn = zoneName();
+    if (zn === 'Квартира') return 'ВЫЙДИ ИЗ КВАРТИРЫ';
+    if (!F.dvor) return (zn === 'Улица' || zn === 'Двор') ? 'НАЙДИ ДВОРНИКА ВО ДВОРЕ' : 'ВЫЙДИ ВО ДВОР';
     if (!F.kiosk) return 'РАЗУЗНАЙ, КУДА УНЕСЛИ КИРИЛЛА';
-    if (!has('coin')) return 'НАЙДИ МОНЕТУ ДЛЯ ТЕЛЕФОНА';
-    if (!F.call) return 'ПОЗВОНИ ИЗ ТЕЛЕФОНА-АВТОМАТА';
-    if (!has('ticket')) return 'ОСМОТРИ ТРОЛЛЕЙБУС';
-    return 'ВОЙДИ В УНИВЕРМАГ «ГОЛУБОЙ»';
+    if (!F.call) return has('coin') ? 'ПОЗВОНИ ИЗ ТЕЛЕФОНА-АВТОМАТА' : 'НАЙДИ МОНЕТУ ДЛЯ ТЕЛЕФОНА';
+    if (F.inStore) {
+      if (!has('key')) return 'НАЙДИ КЛЮЧ ОТ ПОДВАЛА';
+      if (!F.basementOpen) return 'ОТКРОЙ ДВЕРЬ В ПОДВАЛ';
+      if (!F.found) return 'НАЙДИ КИРИЛЛА В ПОДВАЛЕ';
+      return 'ОБНЯТЬ КИРИЛЛА';
+    }
+    return 'НАЙДИ УНИВЕРМАГ «ГОЛУБОЙ»';
   }
   if (!F.flash) return 'ВОЗЬМИ ФОНАРИК В КОМНАТЕ';
   if (!has('choco')) return 'ВОЗЬМИ ШОКОЛАДКУ НА КУХНЕ';
@@ -2575,47 +2570,25 @@ function goYardFromStreet() { fadeTo(() => tp(40, -19.2, Math.PI, 0, 4.8)); }
 function goStreet() { fadeTo(() => tp(112.8, 22.2, Math.PI, 0, 5.4)); }
 function goStore() { fadeTo(() => tp(200, 8.4, Math.PI, 0, 5.6)); }
 function goStreetFromStore() { fadeTo(() => tp(127.0, -6, -Math.PI / 2, Math.PI / 2, 5.0)); }
+function goBasement() { fadeTo(() => tp(194.6, -13.6, -Math.PI / 2, Math.PI / 2, 4.4, 0.16)); }
+function goUpFromBasement() { fadeTo(() => tp(199.6, -13.6, Math.PI / 2, 0.62, 4.6, 0.25)); }
 
-// ---------- свет в квартире и катастрофа ----------
-function aptPower(on) {
-  if (on) {
-    aptLights.room.intensity = 16; aptLights.kitchen.intensity = 12; aptLights.hall.intensity = 8; aptLights.bath.intensity = 6;
-    for (const k of ['roomLampMat', 'kitchenLampMat', 'hallLampMat', 'bathLampMat']) { const m = aptLights[k]; if (m) m.color.set(k === 'bathLampMat' ? '#eaf2ff' : '#ffe2ad'); }
-  } else {
-    aptLights.room.intensity = 0; aptLights.kitchen.intensity = 0; aptLights.hall.intensity = 0; aptLights.bath.intensity = 0;
-    for (const k of ['roomLampMat', 'kitchenLampMat', 'hallLampMat', 'bathLampMat']) { const m = aptLights[k]; if (m) m.color.set('#241f2c'); }
-    aptDoorGlass.forEach(m => { m.material.color.set('#2b57c4'); });
-  }
-}
-function setMorning() {
-  amb.color.set('#9a94b0'); amb.intensity = 0.86;
-  aptPower(true);
-  aptLights.room.color.set('#ffe6be'); aptLights.kitchen.color.set('#ffe6be');
-  aptDoorGlass.forEach(m => { m.material.color.set('#bcd9f4'); });
-}
-function doCatastrophe(instant) {
-  if (F.catastrophe) return;
-  F.catastrophe = true;
-  clock.sec = 21 * 3600; clock.rate = 4;
-  aptPower(false);
-  kirillHome.visible = false;
-  wrapG.visible = true;
-  if (instant) return;
-  playSfx('thunder');
-  kukA.visible = true; puppetLight.position.set(4.6, 1.8, 2.35); puppetLight.intensity = 2.4;
+// ---------- Кирилл пропал ----------
+function startSearch(instant) {
+  if (F.missing) return;
+  F.missing = true;
+  clock.sec = 22 * 3600; clock.rate = 4;
+  if (instant) { toast('Кирилл пропал — иди искать!'); return; }
   say([
-    { t: 'Свет мигнул и погас. За окном — синяя вспышка. Часы пробили 21:00.' },
-    { t: 'В кухне запахло холодом. В дверях стоял высокий силуэт в плаще и шляпе.' },
-    { who: 'K', t: 'Люси, беги! Я, конечно, уебище, но...' },
-    { t: 'Синий туман закружился — и Кирилла не стало. На полу осталась только обёртка от шоколадки.' },
-    { who: 'L', t: 'Кто-то забрал Кирилла. Ну ничего. Я его найду.' }
-  ], () => { kukA.visible = false; puppetLight.intensity = 0; });
+    { t: 'Телефон молчит. Уже поздно, а Кирилла всё нет. В магазине за углом его тоже не видели.' },
+    { who: 'L', t: 'Так. Шоколадки подождут. Иду искать.' }
+  ]);
 }
 function afterTaskCheck() {
-  if (!F.catastrophe && F.flash && has('choco') && has('pharaon') && F.catFed) setTimeout(() => { if (!F.catastrophe) doCatastrophe(false); }, 320);
+  if (!F.missing && F.flash && has('choco') && has('pharaon') && F.catFed) setTimeout(() => { if (!F.missing) startSearch(false); }, 320);
 }
 
-// ---------- мини-игры и события ----------
+// ---------- события ----------
 function solvePanel() {
   if (F.panel) return;
   F.panel = true;
@@ -2626,60 +2599,57 @@ function solvePanel() {
   toast('Свет в подъезде зажёгся');
 }
 function solvePanelCheat() { if (!F.panel) solvePanel(); }
-function turnOnSpots(silent) {
-  if (F.light) return;
-  F.light = true;
-  store.back.intensity = 9;
-  store.spot1.intensity = 20; store.spot2.intensity = 20;
-  store.spotMats.forEach(m => m.color.set('#fff0c8'));
-  store.lever.rotation.z = -0.5; store.lever.position.y = -0.08;
-  store.puppetBack.visible = false;
-  if (!silent) {
-    playSfx('power');
-    say([{ t: 'Щёлкнул рубильник — подсобку и главную витрину залил свет софитов.' }, { t: 'В углу что-то мелькнуло... Показалось.' }]);
-  }
-}
-function wakeKirill() {
-  F.woke = true;
-  wakening = 0.0001;
-  store.puppetShow.visible = true; puppetLight.position.set(196.2, 1.8, -15.4); puppetLight.intensity = 2.4;
+function rescueScene() {
+  if (F.untied) return;
+  store.maniac.visible = true;
   playSfx('whoosh');
   say([
-    { t: 'Люси вложила шоколадку в холодную ладонь. Пальцы манекена дрогнули.' },
-    { who: 'K', t: 'Я, конечно, уебище. Но не манекен. Хотя, говорят, я очень фотогеничный.' },
+    { t: 'В дальнем углу подвала у трубы стоял Кирилл. Привязанный, но живой!' },
     { who: 'L', t: 'Кирилл! Я тебя нашла!' },
-    { t: 'Свет софитов мигнул. Из тени вышел тот самый силуэт в плаще и шляпе.' },
-    { who: 'X', t: 'Я — Кукольник. Я собираю идеальные витрины. Этот юноша — мой лучший экспонат.' },
-    { who: 'K', t: 'Я, конечно, уебище, но не экспонат. И вообще, меня девушка нашла.' },
-    { who: 'L', t: 'Отпустите его. Пожалуйста.' },
-    { who: 'X', t: 'Как трогательно. Забирайте. Витрина всё равно не терпит тепла.' },
-    { t: 'Кукольник растворился в синем тумане. Туман рассеялся, и в зале стало тепло.' }
-  ], () => { store.puppetShow.visible = false; puppetLight.intensity = 0; goEpilogue(); });
+    { who: 'K', t: 'Люси... Я, конечно, уебище, но не настолько, чтобы ходить за шоколадками без охраны.' },
+    { t: 'За спиной скрипнула половица. Из темноты вышел маньяк в капюшоне.' },
+    { who: 'M', t: 'Ты кто такая? Я его честно украл. Он же сам сказал, что идёт в магазин.' },
+    { who: 'K', t: 'Я сказал, что иду в магазин. А не что меня можно красть.' },
+    { who: 'L', t: 'Отпустите Кирилла. Пожалуйста.' },
+    { who: 'M', t: 'А то что? Будешь светить мне в глаза своим фонариком?' },
+    { t: 'Люси шагнула вперёд и направила фонарик прямо в лицо маньяку. Тот зажмурился и попятился.' },
+    { who: 'M', t: 'Ай! Всё-всё! Забирайте! Я тут ни при чём!' },
+    { t: 'Маньяк выскочил за дверь и хлопнул ею. Кирилл наконец свободен.' },
+    { who: 'K', t: 'Ты меня спасла. Я твой должник. И, кажется, теперь ты — мой гиперзаряд.' },
+    { who: 'L', t: 'Пошли домой, герой. Шоколадки ждут.' }
+  ], () => {
+    store.maniac.visible = false;
+    store.ropes.visible = false;
+    store.kirill.position.z = -17.45; store.kirill.rotation.y = -0.4;
+    F.untied = true;
+    setTimeout(goEpilogue, 650);
+  });
 }
 function goEpilogue() {
+  if (F.final) return;
   $('fade').classList.add('on');
   setTimeout(() => {
     F.final = true; inGame = false; F.busy = false;
-    clock.sec = 9 * 3600; clock.rate = 1;
-    setMorning();
+    clock.sec = 23 * 3600 + 40 * 60; clock.rate = 0;
     tp(-4.2, 2.45, 0.15, Math.PI, 4.4, 0.2);
     kirillEpi.visible = true;
     catBowl.visible = false; catHome.visible = true;
+    $('hud').classList.add('love');
     $('fade').classList.remove('on');
     syncControls();
     say([
-      { t: 'Утро. Хрущёвка. Из крана шумит вода, на столе — чай и шоколадки.' },
-      { who: 'K', t: 'Я, конечно, уебище. Но ты меня нашла.' },
-      { who: 'L', t: 'Ты — мой гиперзаряд. И мой единственный манекен.' },
+      { t: 'Поздний вечер. Хрущёвка. Кирилл наконец дома — с шоколадками.' },
+      { who: 'K', t: 'Я, конечно, уебище. Но в магазин без тебя больше не пойду.' },
+      { who: 'L', t: 'Ты — мой гиперзаряд. И моя самая любимая находка.' },
       { who: 'K', t: 'Люблю тебя.' },
-      { t: 'Синий туман больше не вернулся. А шоколадки с тех пор всегда лежали на видном месте.' }
+      { t: 'Шоколадки в тот вечер казались особенно вкусными.' }
     ], finishGame);
-  }, 900);
+  }, 950);
 }
 function cheatFinal() {
   if (F.final) return;
-  F.inStore = true; F.light = true; F.found = true; F.woke = true; F.key = true; F.backOpen = true;
-  kirillHome.visible = false;
+  F.missing = true; F.inStore = true; F.basementOpen = true; F.found = true; F.untied = true;
+  store.maniac.visible = false; store.ropes.visible = false; store.kirill.position.z = -17.45;
   goEpilogue();
 }
 function burst() {
@@ -2723,12 +2693,12 @@ const flashI = addInter(-2.7, -3.3, 1.6, 'Взять фонарик', () => {
   apt.flashObj.visible = false;
   F.flash = true; flashSet(true);
   give('flash');
-  say([{ t: 'Фонарик. Тёплый, дедовский. То, что нужно.' }, { who: 'K', t: 'Только не свети мне в глаза, я и так красивый.' }], afterTaskCheck);
+  say([{ t: 'Фонарик. Тёплый, дедовский. То, что нужно.' }, { t: 'На корпусе нацарапано: «Кириллу от Люси».' }], afterTaskCheck);
 }, true);
 const cardI = addInter(-6.9, -2.9, 1.6, 'Достать карту «pharaon»', () => {
   apt.cardObj.visible = false;
   give('pharaon');
-  say([{ t: 'Карта «pharaon». Вдруг пригодится.' }, { who: 'L', t: 'С этой картой любой замок открывается.' }], afterTaskCheck);
+  say([{ t: 'Карта «pharaon». Вдруг пригодится.' }], afterTaskCheck);
 }, true);
 const chocoI = addInter(4.85, 3.62, 1.25, 'Взять шоколадку', () => {
   apt.chocoObj.visible = false;
@@ -2746,24 +2716,12 @@ addInter(-5.9, -0.6, 1.3, 'Погладить кота', () => {
   playSfx(F.catFed ? 'purr' : 'meow');
   say([F.catFed ? { t: 'Кот сыт и довольно урчит.' } : { t: 'Кот ждёт ужина и смотрит на миску на кухне.' }]);
 });
-addInter(-2.75, -3.7, 1.5, 'Посмотреть телевизор', () => say([{ t: 'По телевизору — «Тихий час». Диктор просит не выходить из дома после девяти.' }, { who: 'L', t: 'Ну конечно. Именно после девяти.' }]));
-addInter(-7.2, 1.7, 1.8, 'Посмотреть в окно', () => say([{ t: 'Город как город. Только фонари какие-то синие.' }]));
-addInter(-0.5, -0.5, 1.3, 'Осмотреть пальто', () => say([{ t: 'Голубое пальто. Как раз для синего тумана.' }]));
-const kirillTalkI = addInter(5.85, 2.35, 1.45, 'Поговорить с Кириллом', () => {
-  if (F.catastrophe) return;
-  if (!F.flash) return say([{ who: 'K', t: 'Фонарик в серванте в комнате. Он старый, но светит.' }]);
-  if (!has('choco')) return say([{ who: 'K', t: 'Шоколадка на столе. Не забудь, она стратегическая.' }]);
-  if (!has('pharaon')) return say([{ who: 'K', t: 'Карта «pharaon» где-то в книжном шкафу. Я проверял.' }]);
-  if (!F.catFed) return say([{ who: 'K', t: 'Кот голодный. Его миска на кухне, у двери.' }]);
-  say([{ who: 'K', t: 'Всё собрала? Тогда я спокоен.' }]);
-});
+addInter(-2.75, -3.7, 1.5, 'Посмотреть телевизор', () => say([{ t: 'По телевизору — вечерние новости. В криминальной хронике рассказывают о маньяке, который уводит людей в подвал старого универмага.' }, { who: 'L', t: 'Какой кошмар. Хорошо, что Кирилл просто пошёл в магазин.' }]));
+addInter(-7.2, 1.7, 1.8, 'Посмотреть в окно', () => say([{ t: 'Тёмный двор. Фонари горят как обычно. Кирилла всё нет.' }]));
+addInter(-0.5, -0.5, 1.3, 'Осмотреть пальто', () => say([{ t: 'Голубое пальто. В таком только спасать Кирилла.' }]));
 addInter(0.8, 4.4, 1.5, 'Выйти из квартиры', () => {
-  if (!F.catastrophe) return say([{ t: 'Сначала соберу всё нужное: фонарик, шоколадку, карту... И кота покормлю.' }]);
+  if (!F.missing) return say([{ t: 'Сначала соберусь: фонарик, шоколадка, карта... И кота покормлю.' }]);
   goPorch();
-});
-addInter(4.5, 2.75, 1.3, 'Осмотреть обёртку', () => {
-  if (!F.catastrophe) return;
-  say([{ t: 'Обёртка от той самой шоколадки. И от неё тянет холодом и синим туманом.' }]);
 });
 
 // ---------- ПОДЪЕЗД ----------
@@ -2775,19 +2733,19 @@ const panelI = addInter(42.1, -1.6, 1.8, 'Открыть электрощито�
 const mailI = addInter(42.1, 1.5, 1.8, 'Открыть голубой ящик', () => {
   F.note = true;
   playSfx('panel');
-  showDoc('ЗАПИСКА', 'Голубой почтовый ящик', '<p>«Если ты это читаешь — значит, он уже не дома.</p><p>Ищи там, где <b>никто не двигается</b>. Начни с улицы и спроси дворника.</p><p class="red">— аноним</p>');
+  showDoc('ЗАПИСКА', 'Голубой почтовый ящик', '<p>«Видела, как поздно вечером парня в чёрном худи затащили в сторону старого универмага.</p><p>Говорят, маньяк прячет людей в <b>подвале</b>. Спроси дворника — он всё видит.</p><p class="red">— соседка</p>');
 });
 addInter(40, 2.2, 1.9, 'Выйти во двор', () => goYard());
 
 // ---------- ДВОР ----------
 addInter(40, -40.4, 2.0, 'Войти в подъезд', () => goPorch());
 const dvorI = addInter(42.8, -31.9, 1.9, 'Поговорить с дворником', () => {
-  if (F.dvor) return say([{ who: 'D', t: 'Иди на улицу, Люсь. Он там, в универмаге. И фонарик не выключай.' }]);
+  if (F.dvor) return say([{ who: 'D', t: 'Иди на улицу, Люсь. Он в подвале универмага. И фонарик не выключай.' }]);
   F.dvor = true;
   say([
-    { who: 'D', t: 'Здорово, Люсь. Видал я твоего Кирилла...' },
-    { who: 'D', t: 'Утащил его высокий тип в плаще и шляпе. Прямо в сторону старого универмага.' },
-    { who: 'D', t: 'Только улица сейчас странная: туман, фонари мигают. Фонарик бы не выключала.' },
+    { who: 'D', t: 'Здорово, Люсь. Кирилла ищешь? Видал я его...' },
+    { who: 'D', t: 'Шёл он из магазина с шоколадками, а тут какой-то маньяк в капюшоне — цап его, и в сторону старого универмага.' },
+    { who: 'D', t: 'Говорят, логово у него в подвале. Фонарик бы не выключала, там темно.' },
     { who: 'L', t: 'Спасибо! Я его найду.' }
   ]);
 });
@@ -2799,11 +2757,11 @@ addInter(40, -16.4, 1.5, 'Выйти на улицу', () => {
 
 // ---------- УЛИЦА ----------
 addInter(120, 24.2, 2.2, 'Вернуться во двор', () => goYardFromStreet());
-addInter(113.5, 17.6, 1.8, 'Прочитать афишу', () => showDoc('АФИША', 'Выставка «Люди и манекены»', '<p>Универмаг «Голубой» приглашает на выставку осенней коллекции.</p><p>В главной витрине — <b>шесть манекенов</b>. Говорят, один из них... особенный.</p><p class="red">Начало — после заката. Вход по билетам.</p>'));
+addInter(113.5, 17.6, 1.8, 'Прочитать афишу', () => showDoc('АФИША', 'Универмаг «Голубой»', '<p>Большая распродажа осенней коллекции!</p><p>Ночью магазин закрыт. <b>Подвал — только для персонала.</b></p>'));
 const kioskI = addInter(113.3, 8, 2.0, 'Посмотреть газету', () => {
   F.kiosk = true;
   playSfx('pickup');
-  showDoc('ГАЗЕТА «ВЕЧЕРНИЙ ГОРОД»', 'ТИХИЙ ЧАС', '<p>В 21:00 город накрыл синий туман. Жители рассказывают: люди пропадают, а в старом универмаге по ночам шевелятся манекены.</p><p>Очевидцы советуют искать пропавших <b>там, где никто не двигается</b>.</p><p>Телефон-автомат на углу подскажет больше. Код для автомата: <b>9 1 5 4</b>.</p><p class="red">— заметка анонимного читателя</p>');
+  showDoc('ГАЗЕТА «ВЕЧЕРНИЙ ГОРОД»', 'ОСТОРОЖНО: МАНЬЯК', '<p>В городе орудует маньяк. Он уводит людей в <b>подвал</b> старого универмага «Голубой».</p><p>Полиция просит сообщать о подозрительных людях по телефону-автомату на углу. Код: <b>9 1 5 4</b>.</p><p class="red">— заметка анонимного читателя</p>');
 });
 addInter(112.0, 13.5, 1.8, 'Нашарить монету в автомате', () => {
   if (has('coin')) return say([{ t: 'В автомате с газировкой больше ничего не звенит.' }]);
@@ -2819,81 +2777,62 @@ const phoneI = addInter(112.9, -2.5, 1.9, 'Позвонить', () => {
   openPhone(() => {
     take('coin');
     F.call = true;
-    if (!F.inStore) { street.puppet.visible = true; puppetLight.position.set(128.7, 1.8, -7.2); puppetLight.intensity = 2.2; }
     playSfx('phoneOk');
     say([
-      { t: 'В трубке зашипело, а потом женский голос произнёс:' },
-      { t: '«Универмаг "Голубой". Главная витрина. Он там, среди тех, кто не двигается».' },
-      { t: 'Короткие гудки. У входа в универмаг мелькнул силуэт в шляпе — и растаял в тумане.' }
+      { t: 'В трубке щёлкнуло, и женский голос произнёс:' },
+      { t: '«Дежурная часть. Универмаг "Голубой", подвал. Вход через подсобку. Будьте осторожны».' },
+      { t: 'Короткие гудки.' }
     ]);
   });
 });
 const trolleyI = addInter(120.7, 4.4, 2.4, 'Осмотреть троллейбус', () => {
-  if (has('ticket')) return say([{ t: 'В троллейбусе больше ничего нет.' }]);
-  give('ticket');
-  say([{ t: 'В пустом троллейбусе №9 на сиденье лежал шарф Кирилла и билет: «УНИВЕРМАГ "ГОЛУБОЙ". Главная витрина».' }, { who: 'L', t: 'Значит, едем.' }]);
+  if (F.scarf) return say([{ t: 'В троллейбусе больше ничего нет.' }]);
+  F.scarf = true;
+  playSfx('pickup');
+  say([{ t: 'В пустом троллейбусе №9 на сиденье лежал шарф Кирилла. Он точно был здесь!' }]);
 });
 const storeDoorI = addInter(128.4, -6, 2.2, 'Войти в универмаг', () => {
-  if (!has('ticket')) return say([{ t: 'Стеклянные двери заперты. На табличке: «Вход по билетам».' }]);
   F.inStore = true;
-  street.puppet.visible = false; puppetLight.intensity = 0;
   goStore();
 });
 
 // ---------- УНИВЕРМАГ ----------
-addInter(195.7, 4.05, 1.6, 'Осмотреть витрину', () => say([{ t: 'Манекены в голубых платьях. Нарядно. Но это не Кирилл.' }]));
+addInter(195.7, 4.05, 1.6, 'Осмотреть витрину', () => say([{ t: 'Манекены в голубых платьях. Магазин закрыт, а они как будто ждут покупателей.' }]));
 addInter(195.7, -3.4, 1.6, 'Осмотреть витрину', () => say([{ t: 'Манекены в осенних пальто. Один как будто смотрит вслед... Просто показалось.' }]));
-const greenI = addInter(200.9, 2.62, 1.6, 'Осмотреть манекен в зелёной куртке', () => {
-  if (!F.key) {
-    F.key = true;
-    store.keyTag.visible = false;
-    playSfx('pickup');
-    toast('Ключ от подсобки');
-    return say([{ t: 'На манекене — знакомая зелёная куртка. В кармане — ключ с биркой «Подсобка».' }, { who: 'L', t: 'Куртка Кирилла... Значит, он где-то здесь.' }]);
-  }
-  say([{ t: 'Манекен в зелёной куртке. Больше ничего интересного.' }]);
-});
-const backDoorI = addInter(200, -7.2, 1.8, 'Открыть дверь в подсобку', () => {
-  if (F.backOpen) return say([{ t: 'Дверь в подсобку открыта.' }]);
-  if (!F.key) return say([{ t: 'Служебная дверь заперта. Нужен ключ.' }]);
-  F.backOpen = true;
-  store.backSolid.off = true;
-  doorAnim = { p: 0.0001 };
-  playSfx('door');
-  say([{ t: 'Ключ повернулся. Дверь в подсобку открылась.' }]);
-});
+addInter(200.9, 2.62, 1.6, 'Осмотреть манекен', () => say([{ t: 'Манекен в зелёной куртке. Просто манекен, не Кирилл.' }]));
 addInter(200, 9.2, 2.0, 'Выйти на улицу', () => goStreetFromStore());
 
 // ---------- ПОДСОБКА ----------
-const spotI = addInter(199.0, -15.2, 1.8, 'Включить софиты', () => {
-  if (F.light) return say([{ t: 'Софиты уже горят.' }]);
-  turnOnSpots(false);
+const keyI = addInter(199.1, -11.6, 1.5, 'Взять ключ от подвала', () => {
+  if (has('key')) return say([{ t: 'Ключ уже у Люси.' }]);
+  store.basementKey.visible = false;
+  F.key = true;
+  give('key');
+  playSfx('pickup');
+  say([{ t: 'На гвоздике висел ключ с биркой «Подвал».' }]);
+}, true);
+const baseDoorI = addInter(199.3, -13.6, 1.8, 'Открыть дверь в подвал', () => {
+  if (!has('key')) return say([{ t: 'Дверь в подвал заперта. Нужен ключ.' }]);
+  if (!F.basementOpen) {
+    F.basementOpen = true;
+    store.baseSolid.off = true;
+    store.baseDoor.rotation.y = 1.25;
+    playSfx('door');
+    say([{ t: 'Ключ повернулся. Тяжёлая дверь в подвал со скрипом отворилась.' }], () => goBasement());
+    return;
+  }
+  goBasement();
 });
 
-// ---------- ГЛАВНАЯ ВИТРИНА ----------
-function hallMannequin(x) {
-  return addInter(x, -17.55, 1.15, 'Осмотреть манекен', () => {
-    if (!F.light) return say([{ t: 'В главной витрине темно. Ничего не разглядеть. Нужно включить софиты в подсобке.' }]);
-    say([{ t: 'Манекен в чёрном худи. Просто манекен.' }]);
-  });
-}
-hallMannequin(189.75); hallMannequin(191.0); hallMannequin(192.3); hallMannequin(194.9); hallMannequin(196.1);
-const kirillI = addInter(193.6, -17.55, 1.3, 'Присмотреться к манекену', () => {
-  if (!F.light) return say([{ t: 'В главной витрине темно. Ничего не разглядеть. Нужно включить софиты в подсобке.' }]);
-  if (!F.found) {
-    F.found = true;
-    kirillI.label = 'Дать шоколадку';
-    return say([
-      { t: 'Свет софитов упал на манекен в середине ряда. Знакомые шнурки. Знакомая чёлка. Знакомая улыбка.' },
-      { who: 'L', t: 'Кирилл?! Ты... ты же как манекен!' },
-      { t: 'Кирилл не двигался. Казалось, он чего-то ждёт.' }
-    ]);
-  }
-  if (!has('choco')) return say([{ t: 'Кажется, ему чего-то не хватает... Шоколадки!' }]);
-  F.chocoGift = true; take('choco');
+// ---------- ПОДВАЛ ----------
+const kirillI = addInter(192.4, -17.25, 2.0, 'Развязать Кирилла', () => {
+  if (F.untied) return say([{ who: 'K', t: 'Я уже свободен. Пошли наверх, тут сыро.' }]);
+  if (F.found) return;
+  F.found = true;
   kirillI.done = true;
-  wakeKirill();
+  rescueScene();
 });
+addInter(196.6, -13.6, 1.15, 'Подняться в подсобку', () => goUpFromBasement());
 
 // ---------- старт ----------
 function startStory() {
@@ -2903,10 +2842,12 @@ function startStory() {
   tp(0.2, 2.3, Math.PI, 0, 5.2, 0.3);
   clock.sec = 20 * 3600 + 30 * 60; clock.rate = 10;
   say([
-    { t: 'Вечер. Хрущёвка. На кухне свистит чайник, по телевизору — знакомая заставка.' },
-    { who: 'K', t: 'Я, конечно, уебище, но чайник поставил.' },
-    { who: 'L', t: 'Ты — мой гиперзаряд. Только не забудь про шоколадки.' },
-    { t: 'Соберись в дорогу: фонарик в комнате, шоколадка на кухне, карта «pharaon» в книжном шкафу. И покорми кота.' }
+    { t: 'Вечер. Хрущёвка. Кирилл уже в куртке — собрался в магазин.' },
+    { who: 'K', t: 'Люси, я быстро: в магазин за шоколадками. Туда и обратно.' },
+    { who: 'L', t: 'Иди. Только не задерживайся, я тут без сладкого грустная.' },
+    { t: 'Дверь хлопнула. Прошёл час, другой — Кирилла всё нет, телефон не отвечает.' },
+    { who: 'L', t: 'Так. Кажется, пора его искать.' },
+    { t: 'Возьми фонарик в комнате, шоколадку на кухне и карту «pharaon» в книжном шкафу. И покорми кота.' }
   ]);
 }
 
@@ -2950,29 +2891,11 @@ function update(dt, now) {
   }
   if (catHome.visible) { catHome.userData.tail.rotation.y = Math.sin(t * 1.5) * 0.07; catHome.userData.head.rotation.x = Math.sin(t * 0.7) * 0.03; }
   if (catBowl.visible) { catBowl.userData.tail.rotation.y = Math.sin(t * 2.6) * 0.1; catBowl.userData.head.rotation.x = 0.12 + Math.sin(t * 5) * 0.05; }
-  if (yard.portal) yard.portal.material.opacity = 0.42 + 0.14 * Math.sin(t * 2.2);
-  if (F.call && !F.inStore && street.puppet.visible && Math.hypot(P.x - street.puppet.position.x, P.z - street.puppet.position.z) < 5) {
-    street.puppet.visible = false; puppetLight.intensity = 0; playSfx('whoosh');
-  }
-  if (street.puppet.visible) street.puppet.position.y = Math.sin(t * 1.4) * 0.04;
-  if (store.puppetBack.visible) store.puppetBack.position.y = Math.sin(t * 1.6) * 0.03;
-  if (store.puppetShow.visible) store.puppetShow.position.y = Math.sin(t * 1.8) * 0.04;
-  if (kukA.visible) kukA.position.y = Math.sin(t * 1.7) * 0.04;
-  if (wakening > 0 && wakening < 1) {
-    wakening = Math.min(1, wakening + dt / 1.5);
-    const e = wakening * wakening * (3 - 2 * wakening);
-    store.kirill.position.set(193.6, 0.34 - e * 0.34, -19.05 + e * 1.25);
-    store.kirill.rotation.y = e * 0.35;
-  }
-  if (doorAnim && doorAnim.p < 1) {
-    doorAnim.p = Math.min(1, doorAnim.p + dt / 0.8);
-    const e = 1 - Math.pow(1 - doorAnim.p, 3);
-    store.backDoor.rotation.y = -e * 1.45;
-  }
+  if (store.maniac.visible) { store.maniac.position.x = 195.2 + Math.sin(t * 1.1) * 0.12; }
   if (F.flash && flashOn) flashLight.intensity = 25 + Math.sin(t * 9) * 1.2;
   if (AC && ambNodes) {
     const zn = zoneName();
-    const tgt = (zn === 'Улица' || zn === 'Двор') ? 0.055 : (zn === 'Подсобка' ? 0.028 : 0.01);
+    const tgt = (zn === 'Улица' || zn === 'Двор') ? 0.05 : (zn === 'Подвал' ? 0.03 : 0.012);
     ambNodes.g.gain.value += (tgt - ambNodes.g.gain.value) * Math.min(1, dt * 1.5);
   }
   if (!$('cheats').hidden) cheatStatusUpdate();
@@ -2989,19 +2912,18 @@ function loop(now) {
 addClue(-1.82, 1.5, -3.25, () => !F.flash);
 addClue(-7.5, 1.65, -2.7, () => !has('pharaon'));
 addClue(4.85, 0.95, 2.85, () => !has('choco'));
-addClue(4.5, 0.2, 2.75, () => F.catastrophe);
-addClue(42.85, 1.6, -1.6, () => !F.panel);
-addClue(42.8, 1.5, 1.5, () => !F.note);
-addClue(45.12, 0.75, -33.05, () => F.catastrophe && !F.dvor);
-addClue(112.4, 1.5, 8, () => F.catastrophe && !F.kiosk);
-addClue(111.2, 1.3, 13.5, () => F.catastrophe && !has('coin'));
-addClue(111.4, 1.6, -2.5, () => F.catastrophe && !F.call);
-addClue(120.4, 1.7, 4.4, () => F.catastrophe && F.call && !has('ticket'));
-addClue(128.6, 1.6, -6, () => has('ticket') && !F.inStore);
-addClue(201.0, 1.35, 1.5, () => F.inStore && !F.key);
-addClue(200, 1.5, -7.7, () => F.inStore && F.key && !F.backOpen);
-addClue(198.35, 1.5, -15.2, () => F.inStore && F.backOpen && !F.light);
-addClue(193.6, 1.3, -19.0, () => F.light && !F.found);
+addClue(2.05, 0.55, 4.5, () => !F.catFed);
+addClue(42.85, 1.6, -1.6, () => F.missing && !F.panel);
+addClue(42.8, 1.5, 1.5, () => F.missing && !F.note);
+addClue(43.55, 1.5, -32.1, () => F.missing && !F.dvor);
+addClue(40, 1.3, -16.2, () => F.missing && F.dvor && !F.kiosk && zoneName() === 'Двор');
+addClue(112.4, 1.5, 8, () => F.missing && F.dvor && !F.kiosk);
+addClue(111.2, 1.3, 13.5, () => F.missing && F.kiosk && !has('coin'));
+addClue(111.4, 1.6, -2.5, () => F.missing && has('coin') && !F.call);
+addClue(128.6, 1.6, -6, () => F.missing && F.call && !F.inStore);
+addClue(198.25, 1.6, -11.7, () => F.inStore && !has('key'));
+addClue(198.3, 1.5, -13.6, () => F.inStore && has('key') && !F.basementOpen);
+addClue(192.4, 1.2, -18.2, () => F.basementOpen && !F.found);
 
 // ---------- инициализация ----------
 resize();
