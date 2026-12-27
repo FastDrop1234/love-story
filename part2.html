@@ -370,6 +370,10 @@ html.touch.playing #senseBtn{opacity:1;pointer-events:auto}
 #vig::before{content:"";position:absolute;inset:-40px;pointer-events:none;opacity:.085;mix-blend-mode:overlay;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>");background-size:160px 160px;animation:filmGrain .7s steps(4) infinite}
 @keyframes filmGrain{0%{transform:translate(0,0)}25%{transform:translate(-18px,9px)}50%{transform:translate(11px,-14px)}75%{transform:translate(-7px,16px)}100%{transform:translate(14px,-8px)}}
 
+/* ===== переключатель вида 1Л / 3Л ===== */
+.snd.view{min-width:40px;padding:0 8px 1px;font-size:12.5px;letter-spacing:.03em}
+.snd.view.fp{color:#ffd9a0;text-shadow:0 0 9px rgba(255,180,90,.65)}
+
 </style>
 </head>
 <body>
@@ -389,6 +393,7 @@ html.touch.playing #senseBtn{opacity:1;pointer-events:auto}
     <div class="frame when"><span class="ico" data-ico="cal"></span><span class="ddate" id="hdate">9 АВГУСТА</span><span class="dsep">·</span><span class="dtime" id="clock">20:30</span></div>
     <div class="frame goal"><span class="ico dia" data-ico="dia"></span><span id="goal">ОСМОТРИТЕСЬ</span></div>
     <button id="sndBtn" class="frame snd" type="button" aria-label="Звук" title="Звук (M)">♪</button>
+    <button id="viewBtn" class="frame snd view" type="button" aria-label="Вид от первого лица (V)" title="Вид от первого лица (V)">3Л</button>
   </div>
   <div id="slots">
     <div class="slot-wrap">
@@ -449,10 +454,11 @@ html.touch.playing #senseBtn{opacity:1;pointer-events:auto}
   </div>
   <div class="ch-sec">ПРОЧЕЕ</div>
   <div class="ch-grid">
+    <button class="hbtn" type="button" data-ch="toggle-view">ВИД 1Л / 3Л</button>
     <button class="hbtn" type="button" data-ch="skip">ПРОПУСТИТЬ ДИАЛОГ</button>
     <button class="hbtn" type="button" data-ch="reload">ПЕРЕЗАПУСК</button>
   </div>
-  <div class="ch-foot">F2 или Ё — открыть/скрыть · F7 — пропуск диалога · Q — голубое чутьё · F — фонарик · #cheats откроет панель сразу</div>
+  <div class="ch-foot">F2 или Ё — открыть/скрыть · F7 — пропуск диалога · Q — голубое чутьё · F — фонарик · V — вид 1Л/3Л · #cheats откроет панель сразу</div>
 </div>
 
 <div id="prompt" hidden></div>
@@ -509,8 +515,8 @@ html.touch.playing #senseBtn{opacity:1;pointer-events:auto}
     <div class="big-emoji">🌃</div>
     <h1 id="gameTitle">История любви 2</h1>
     <p class="sub">Город без Кирилла</p>
-    <p class="keys keys-desk">WASD или стрелки — идти<br>Мышь (перетаскивание) — камера<br>Колесо — приблизить и отдалить<br>E или пробел — взаимодействовать<br>Q — голубое чутьё · F — фонарик · M — звук</p>
-    <p class="keys keys-touch">Джойстик слева — идти<br>Свайп по экрану — камера<br>Два пальца — приблизить<br>Кнопка E справа — действие<br>✦ — голубое чутьё<br>Тап по экрану — продолжать диалог</p>
+    <p class="keys keys-desk">WASD или стрелки — идти<br>Мышь (перетаскивание) — камера<br>Колесо — приблизить и отдалить<br>E или пробел — взаимодействовать<br>Q — голубое чутьё · F — фонарик · V — вид 1Л/3Л · M — звук</p>
+    <p class="keys keys-touch">Джойстик слева — идти<br>Свайп по экрану — камера<br>Два пальца — приблизить<br>Кнопка E справа — действие<br>✦ — голубое чутьё<br>Кнопка 1Л/3Л — вид от первого/третьего лица<br>Тап по экрану — продолжать диалог</p>
     <button class="btn primary" id="startBtn">Начать ✨</button>
     <div class="row"><a class="btn ghost back-menu" href="index.html">← В меню</a></div>
   </div>
@@ -1066,6 +1072,25 @@ $('phClose').addEventListener('click', closePhone);
 const keys = new Set();
 const joy = { x: 0, y: 0, id: null };
 const cam = { yaw: 0, pitch: 0.32, dist: 5.2 };
+let fpView = false; // вид от первого лица (переключается кнопкой 1Л/3Л или клавишей V)
+function isFirstPerson() { return fpView && inGame && !F.final; }
+function setViewMode(fp, silent) {
+  fpView = !!fp;
+  if (fpView) { cam.pitch = 0.04; }
+  else { cam.pitch = 0.32; }
+  const b = $('viewBtn');
+  if (b) {
+    b.textContent = fpView ? '1Л' : '3Л';
+    b.classList.toggle('fp', fpView);
+    const tip = fpView ? 'Вид от первого лица (V)' : 'Вид от третьего лица (V)';
+    b.title = tip; b.setAttribute('aria-label', tip);
+  }
+  if (!silent) {
+    playSfx('panel');
+    toast(fpView ? 'Вид от первого лица' : 'Вид от третьего лица');
+  }
+}
+function toggleView() { setViewMode(!fpView); }
 let drag = null, lastT = 0, stepT = 0;
 const joyEl = $('joy'), knob = $('knob'), actBtn = $('act');
 function enableTouchUI() { document.documentElement.classList.add('touch'); joyEl.hidden = false; actBtn.hidden = false; }
@@ -1112,6 +1137,7 @@ addEventListener('keydown', e => {
   if (e.code === 'KeyE' || e.code === 'Space') onAction();
   else if (e.code === 'KeyQ') senseNow();
   else if (e.code === 'KeyF') toggleFlash();
+  else if (e.code === 'KeyV') toggleView();
   else if (e.code === 'KeyM') setSound(!soundOn);
 });
 addEventListener('keyup', e => { keys.delete(e.code); });
@@ -1139,15 +1165,16 @@ addEventListener('pointermove', e => {
   if (ptrs.has(e.pointerId)) ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
   if (ptrs.size >= 2) {
     const a = [...ptrs.values()], d = Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y);
-    if (pinchD > 0 && d > 0) cam.dist = Math.min(11, Math.max(2.4, cam.dist * (pinchD / d)));
+    if (pinchD > 0 && d > 0 && !fpView) cam.dist = Math.min(11, Math.max(2.4, cam.dist * (pinchD / d)));
     pinchD = d; return;
   }
   if (!drag || e.pointerId !== drag.id) return;
   cam.yaw -= (e.clientX - drag.x) * 0.008;
-  cam.pitch = Math.min(1.1, Math.max(0.08, cam.pitch + (e.clientY - drag.y) * 0.005));
+  if (fpView) cam.pitch = Math.min(1.05, Math.max(-0.85, cam.pitch + (e.clientY - drag.y) * 0.005));
+  else cam.pitch = Math.min(1.1, Math.max(0.08, cam.pitch + (e.clientY - drag.y) * 0.005));
   drag.x = e.clientX; drag.y = e.clientY;
 });
-canvas.addEventListener('wheel', e => { cam.dist = Math.min(11, Math.max(2.4, cam.dist + e.deltaY * 0.008)); }, { passive: true });
+canvas.addEventListener('wheel', e => { if (fpView) return; cam.dist = Math.min(11, Math.max(2.4, cam.dist + e.deltaY * 0.008)); }, { passive: true });
 
 function blocked(x, z) {
   const r = 0.34;
@@ -1175,20 +1202,32 @@ function camBlocked(x, z) {
   return solids.some(s => s.tall && !s.off && x > s.x0 - 0.2 && x < s.x1 + 0.2 && z > s.z0 - 0.2 && z < s.z1 + 0.2);
 }
 function updateView() {
+  const fp = isFirstPerson();
+  if (fp) P.rot = cam.yaw + Math.PI;
   P.g.position.set(P.x, P.moving ? Math.abs(Math.sin(P.walk)) * 0.05 : 0, P.z);
   P.g.rotation.y = P.rot;
   { const cc = Math.cos(P.rot), ss = Math.sin(P.rot); flashLight.position.set(P.x + 0.3 * cc + 0.75 * ss, 1.35, P.z - 0.3 * ss + 0.75 * cc); }
   const aspect = innerWidth / innerHeight;
-  const viewDist = cam.dist * (aspect < 1 ? 1 + Math.min(0.5, (1 - aspect) * 0.85) : 1);
-  cam.pitch = Math.min(cam.pitch, Math.asin(Math.min(1, (2.75 - 0.32 - 1.1) / viewDist)));
-  const sy = Math.sin(cam.yaw), cy = Math.cos(cam.yaw), cp = Math.cos(cam.pitch);
-  let dd = viewDist;
-  for (let s = 0.45; s <= viewDist; s += 0.22) {
-    if (camBlocked(P.x + sy * cp * s, P.z + cy * cp * s)) { dd = Math.max(0.85, s - 0.22); break; }
+  if (fp) {
+    // вид от первого лица: камера на уровне глаз, лёгкое покачивание при ходьбе
+    const bob = P.moving ? Math.sin(P.walk * 2) * 0.022 : Math.sin(performance.now() * 0.0016) * 0.006;
+    const sy = Math.sin(cam.yaw), cy = Math.cos(cam.yaw), cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
+    const fx = -sy * cp, fy = -sp, fz = -cy * cp;
+    camera.position.set(P.x + fx * 0.12, 1.56 + bob, P.z + fz * 0.12);
+    camera.lookAt(camera.position.x + fx, camera.position.y + fy, camera.position.z + fz);
+    P.g.visible = false;
+  } else {
+    const viewDist = cam.dist * (aspect < 1 ? 1 + Math.min(0.5, (1 - aspect) * 0.85) : 1);
+    cam.pitch = Math.max(0.08, Math.min(cam.pitch, Math.asin(Math.min(1, (2.75 - 0.32 - 1.1) / viewDist))));
+    const sy = Math.sin(cam.yaw), cy = Math.cos(cam.yaw), cp = Math.cos(cam.pitch);
+    let dd = viewDist;
+    for (let s = 0.45; s <= viewDist; s += 0.22) {
+      if (camBlocked(P.x + sy * cp * s, P.z + cy * cp * s)) { dd = Math.max(0.85, s - 0.22); break; }
+    }
+    P.g.visible = dd > 1.75;
+    camera.position.set(P.x + sy * cp * dd, 1.1 + Math.sin(cam.pitch) * dd, P.z + cy * cp * dd);
+    camera.lookAt(P.x, 1.1, P.z);
   }
-  P.g.visible = dd > 1.75;
-  camera.position.set(P.x + sy * cp * dd, 1.1 + Math.sin(cam.pitch) * dd, P.z + cy * cp * dd);
-  camera.lookAt(P.x, 1.1, P.z);
   renderer.render(scene, camera);
 }
 function resize() {
@@ -1200,6 +1239,8 @@ function resize() {
   camera.updateProjectionMatrix();
 }
 addEventListener('resize', () => { resize(); });
+$('viewBtn').addEventListener('click', e => { e.stopPropagation(); toggleView(); });
+setViewMode(false, true);
 
 // ---------- читы ----------
 function skipAllTalk() { let n = 0; while (talkActive && n++ < 400) { if (skipT) skipT(); nextLine(); } }
@@ -1244,6 +1285,7 @@ function cheatRun(cmd) {
   else if (cmd === 'ev-call') { F.call = true; if (F.missing) { F.kiosk = true; F.dvor = true; } toast('Звонок: известен подвал универмага'); }
   else if (cmd === 'ev-key') { F.inStore = true; give('key'); }
   else if (cmd === 'ev-final') cheatFinal();
+  else if (cmd === 'toggle-view') toggleView();
   else if (cmd === 'skip') skipAllTalk();
   else if (cmd === 'reload') location.reload();
   cheatStatusUpdate(); updatePrompt();
@@ -1703,20 +1745,54 @@ TEX.tileBathFloor = canvasTex(64, 64, g => {
   for (let i = 0; i < 26; i++) { g.fillStyle = r() < 0.5 ? 'rgba(40,50,56,.10)' : 'rgba(255,250,235,.07)'; g.beginPath(); g.ellipse(r() * 64, r() * 64, 3 + r() * 9, 2 + r() * 6, r() * 3, 0, 6.3); g.fill(); }
 });
 
-// --- паркет (потёртый, тёплые тона) ---
-TEX.parquet = canvasTex(64, 64, g => {
-  const tones = ['#8a5c36', '#96673d', '#7d5230', '#9a6a40', '#855831', '#8f6038', '#7a4f2d', '#93633a'];
-  const r = seeded(5);
-  for (let row = 0; row < 8; row++) {
-    const y = row * 8, off = row % 2 ? 24 : 8;
-    g.fillStyle = tones[row % tones.length]; g.fillRect(0, y, 64, 8);
-    for (let k = 0; k < 8; k++) { g.fillStyle = `rgba(${k % 2 ? '255,225,180' : '40,20,6'},${0.05 + r() * 0.08})`; g.fillRect(r() * 56, y + 1.5 + r() * 5, 4 + r() * 9, 0.8); }
-    g.fillStyle = 'rgba(30,14,5,.62)'; g.fillRect(0, y, 64, 1.2); g.fillRect(off, y, 1.1, 8);
-    g.fillStyle = 'rgba(255,225,180,.12)'; g.fillRect(0, y + 1.4, 64, 0.6);
-    g.fillStyle = 'rgba(30,16,6,.55)'; g.fillRect(off + 1.6, y + 1.6, 0.8, 0.8);
+// --- паркет «ёлочка» (тёмный дуб под лаком, планки 12×60 см; тайл 68×85 = 4×1 периодов) ---
+TEX.parquet = canvasTex(68, 85, g => {
+  const unit = 12.0208;                       // ширина планки в логических px (8.5·√2)
+  const L = 5 * unit;                         // длина планки (5 ширин)
+  const tones = ['#6a4122', '#784b27', '#5d371a', '#84552e', '#70441f', '#56321a', '#7e5028', '#683d1d', '#8a5a31', '#744823'];
+  const rnd = seeded(105);
+  const drawPlank = (cx, cy, ang, len, wid, tone, r) => {
+    g.save();
+    g.translate(cx, cy); g.rotate(ang);
+    g.fillStyle = tone; g.fillRect(-len / 2, -wid / 2, len, wid);
+    // продольный перелив лака
+    const gr = g.createLinearGradient(-len / 2, 0, len / 2, 0);
+    gr.addColorStop(0, 'rgba(255,215,160,0.10)'); gr.addColorStop(0.45, 'rgba(255,215,160,0.02)'); gr.addColorStop(1, 'rgba(20,8,2,0.18)');
+    g.fillStyle = gr; g.fillRect(-len / 2, -wid / 2, len, wid);
+    // волокна дерева вдоль планки
+    for (let i = 0; i < 4; i++) {
+      const yy = -wid / 2 + 1.6 + r() * (wid - 3.2);
+      g.strokeStyle = r() < 0.5 ? 'rgba(26,12,4,0.28)' : 'rgba(245,205,150,0.11)';
+      g.lineWidth = 0.45 + r() * 0.5;
+      g.beginPath(); g.moveTo(-len / 2 + 1.5, yy);
+      const xm = -len / 2 + len * (0.3 + r() * 0.4), ym = yy + (r() - 0.5) * 1.8;
+      g.quadraticCurveTo(xm, ym, len / 2 - 2, yy + (r() - 0.5) * 1.5);
+      g.stroke();
+    }
+    // редкий сучок
+    if (r() < 0.15) {
+      const kx = -len / 2 + 6 + r() * (len - 12), ky = (r() - 0.5) * (wid - 5);
+      g.fillStyle = 'rgba(28,13,4,0.5)'; g.beginPath(); g.ellipse(kx, ky, 1.6 + r() * 1.1, 0.8 + r() * 0.6, 0.3, 0, 6.3); g.fill();
+      g.fillStyle = 'rgba(125,80,42,0.55)'; g.beginPath(); g.ellipse(kx, ky, 0.7, 0.4, 0.3, 0, 6.3); g.fill();
+    }
+    // тёмный шов + светлая фаска сверху и тень снизу
+    g.strokeStyle = 'rgba(20,9,3,0.75)'; g.lineWidth = 1.0; g.strokeRect(-len / 2 + 0.4, -wid / 2 + 0.4, len - 0.8, wid - 0.8);
+    g.fillStyle = 'rgba(255,214,160,0.14)'; g.fillRect(-len / 2 + 1.2, -wid / 2 + 1.0, len - 2.4, 0.85);
+    g.fillStyle = 'rgba(0,0,0,0.22)'; g.fillRect(-len / 2 + 1.2, wid / 2 - 1.7, len - 2.4, 0.85);
+    g.restore();
+  };
+  const bricks = [];
+  for (let k = -9; k <= 14; k++) for (let m = -2; m <= 3; m++) {
+    // планка вдоль оси u (+\45°): u ∈ [k+10m, k+10m+5], v ∈ [k, k+1]
+    { const uc = k + 10 * m + 2.5, vc = k + 0.5; bricks.push({ cx: 8.5 * (uc + vc), cy: 8.5 * (uc - vc), ang: Math.PI / 4, tone: tones[Math.floor(rnd() * tones.length)], seed: Math.floor(rnd() * 100000) }); }
+    // планка вдоль оси v (−45°): u ∈ [k+10m+5, k+10m+6], v ∈ [k-4, k+1]
+    { const uc = k + 10 * m + 5.5, vc = k - 1.5; bricks.push({ cx: 8.5 * (uc + vc), cy: 8.5 * (uc - vc), ang: -Math.PI / 4, tone: tones[Math.floor(rnd() * tones.length)], seed: Math.floor(rnd() * 100000) }); }
   }
-  for (let i = 0; i < 16; i++) { g.fillStyle = `rgba(240,220,185,${0.04 + r() * 0.06})`; g.fillRect(r() * 64, r() * 64, 3 + r() * 10, 1.2); }
-  for (let i = 0; i < 7; i++) { g.strokeStyle = 'rgba(30,16,6,.24)'; g.lineWidth = 0.5; g.beginPath(); const x = r() * 64, y = r() * 64; g.moveTo(x, y); g.lineTo(x + 4 + r() * 6, y + (r() - 0.5) * 3); g.stroke(); }
+  const lim = L / 2 + unit;
+  for (const b of bricks) {
+    if (b.cx + lim < -3 || b.cx - lim > 71 || b.cy + lim < -3 || b.cy - lim > 88) continue;
+    drawPlank(b.cx, b.cy, b.ang, L, unit, b.tone, seeded(b.seed + 7));
+  }
 });
 
 // --- линолеум на кухне ---
@@ -2074,7 +2150,7 @@ function updateAptFx(t, dt) {
     return wallSeg(x0, x1, z0, z1, h, new THREE.MeshStandardMaterial({ map: t, roughness: 0.93 }), y0, tall, collide);
   };
   // ---- полы и потолок ----
-  floorRect(X0, -0.8, Z0, Z1, mapMat(TEX.parquet, 3.2, 5));                 // комната — паркет
+  floorRect(X0, -0.8, Z0, Z1, mapMat(TEX.parquet, 9.428, 11.785, { roughness: 0.36 })); // комната — паркет «ёлочка» под лаком
   floorRect(-0.8, 2.2, -0.6, Z1, mapMat(TEX.hallWood, 1.5, 2.8));         // прихожая — крашеное дерево
   floorRect(-0.8, X1, Z0, -0.6, mapMat(TEX.kitchenFloor, 2.6, 2.2));     // кухня — линолеум
   floorRect(2.2, X1, -0.6, 2.2, mapMat(TEX.tileBathFloor, 3.6, 4.6), 0.014);   // ванная — плитка
@@ -3085,7 +3161,7 @@ const store = {};
   store.hall2 = new THREE.PointLight('#ffe9c8', 16, 16, 2); store.hall2.position.set(201.4, 3.05, -3.2); scene.add(store.hall2);
 
   // --- ПОДСОБКА (x 198..206, z -16..-8) ---
-  floorRect(198, 206, -16, -8, mapMat(TEX.parquet, 4, 4));
+  floorRect(198, 206, -16, -8, mapMat(TEX.parquet, 11.785, 9.428, { roughness: 0.42 }));
   ceilRect(198, 206, -16, -8, stdMat({ color: '#9a94a0', roughness: 0.95 }), 3.2);
   const wallBack = stdMat({ color: '#8a8094', roughness: 0.92 });
   wallSeg(197, 198, -16.5, -14.65, 3.2, wallBack);
@@ -3336,6 +3412,7 @@ function goEpilogue() {
     kirillEpi.visible = true;
     catBowl.visible = false; catHome.visible = true;
     $('hud').classList.add('love');
+    if (typeof setViewMode === 'function') setViewMode(false, true);
     $('fade').classList.remove('on');
     syncControls();
     say([
