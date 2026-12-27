@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23140d22'/%3E%3Cpath d='M32 52C14 38 10 28 12 20c2-9 14-11 20 0 6-11 18-9 20 0 2 8-2 18-20 32z' fill='%23ff7fa6'/%3E%3C/svg%3E">
 <title>История любви · для Люси</title>
-<meta name="description" content="Подарок для Люси: тёмная 3D-игра «История любви».">
+<meta name="description" content="Подарок для Люси: две 3D-игры — «Замок» и «Город без Кирилла».">
 <meta name="theme-color" content="#0b0a20">
 <style>
 :root{
@@ -59,7 +59,7 @@ h1 .h{display:inline-block;font-size:.52em;vertical-align:.42em;margin-left:.1em
 .sub{margin:clamp(12px,2vh,18px) auto 0;max-width:620px;font-size:clamp(14px,1.7vw,17px);line-height:1.55;color:var(--muted)}
 .sub b{color:#ffd9a8;font-weight:600}
 
-.cards{display:flex;justify-content:center;gap:clamp(12px,1.8vw,22px);width:100%;margin-top:clamp(4px,1vh,10px)}
+.cards{display:flex;justify-content:center;flex-wrap:wrap;gap:clamp(12px,1.8vw,22px);width:100%;margin-top:clamp(4px,1vh,10px)}
 .card{position:relative;display:flex;flex-direction:column;width:min(470px,100%);min-height:clamp(230px,32vh,280px);padding:clamp(18px,2.2vw,26px) clamp(16px,2vw,24px) clamp(16px,2vw,22px);border-radius:26px;text-decoration:none;color:inherit;overflow:hidden;isolation:isolate;
   background:linear-gradient(165deg,rgba(255,255,255,.085),rgba(255,255,255,.025) 60%,rgba(255,255,255,.05));
   border:1px solid rgba(255,255,255,.13);
@@ -79,6 +79,7 @@ h1 .h{display:inline-block;font-size:.52em;vertical-align:.42em;margin-left:.1em
 .card.game{--a1:#ffc27a;--a2:#ff7a3d;--accent:#ffb066}
 .card.novel{--a1:#9bd4f7;--a2:#5a8df0;--accent:#9bd4f7}
 .card.gallery{--a1:#ffb9cc;--a2:#b98bff;--accent:#ffa9c4}
+.card.part2{--a1:#9bd4f7;--a2:#3f7fe0;--accent:#9bd4f7}
 .card-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
 .ico{display:inline-flex;align-items:center;justify-content:center;width:54px;height:54px;border-radius:16px;font-size:29px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);box-shadow:0 8px 22px -8px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.14);filter:drop-shadow(0 0 12px var(--a2));transition:transform .4s cubic-bezier(.2,.8,.2,1)}
 .card:hover .ico{transform:translateY(-2px) rotate(-5deg) scale(1.06)}
@@ -187,14 +188,20 @@ footer .made b{color:#ffc2d4;font-weight:600}
   <header class="hero">
     <div class="badge"><span class="dot"></span>9 АВГУСТА<span class="sep">·</span>ДЛЯ ЛЮСИ</div>
     <h1>История <em>любви</em><span class="h">♥</span></h1>
-    <p class="sub">Замок, страж <b>Пельмень</b>, статуи фараона и Лунный пруд. <br>Одна ночь, один побег — и один очень важный вопрос в финале.</p>
+    <p class="sub">Замок, страж <b>Пельмень</b>, статуи фараона и Лунный пруд. <br>А ещё — хрущёвка, синий туман и ночной город. Две истории!</p>
   </header>
 
-  <nav class="cards" aria-label="Разделы">
+  <nav class="cards" aria-label="Истории">
     <a class="card game" href="game.html" style="--i:0">
-      <div class="card-top"><span class="ico" aria-hidden="true">🏰</span><span class="tag">3D · ПК и телефон</span></div>
-      <h2>3D-игра</h2>
+      <div class="card-top"><span class="ico" aria-hidden="true">🏰</span><span class="tag">Часть 1 · 3D</span></div>
+      <h2>Замок</h2>
       <p>Тёмный замок, факелы и настоящее приключение. Найди Люси, взломай сервер и успей к Лунному пруду.</p>
+      <span class="go">Играть <i>→</i></span>
+    </a>
+    <a class="card part2" href="part2.html" style="--i:1">
+      <div class="card-top"><span class="ico" aria-hidden="true">🌃</span><span class="tag">Часть 2 · 3D</span></div>
+      <h2>Город без Кирилла</h2>
+      <p>Хрущёвка, синий туман и ночной город. Помоги Люси найти Кирилла — следы ведут к манекенам.</p>
       <span class="go">Играть <i>→</i></span>
     </a>
   </nav>
