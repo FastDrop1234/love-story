@@ -414,13 +414,13 @@ h2 em{font-family:var(--serif);font-style:italic;font-weight:600;background:line
           <p>Спасибо, что ты рядом: за <b>волонтёрство на ВДНХ</b>, за <b>шоколадки</b>, за смех над моими шутками и за то, что терпишь, когда я — <b>уебище</b>. С тобой у меня всегда полный <b>гиперзаряд</b>.</p>
           <p>Даже <b>«Pharaon»</b> — не главный выигрыш этого года. Главный — ты.</p>
           <div class="ask" id="ask">
-            <p class="ask-q">Будешь моей Валентинкой?</p>
+            <p class="ask-q">Я тебя люблю</p>
             <div class="ask-btns" id="askBtns">
-              <button class="btn-yes" id="yesBtn" type="button">Да 💙</button>
+              <button class="btn-yes" id="yesBtn" type="button">Взаимно 💙</button>
               <button class="btn-no" id="noBtn" type="button">Нет</button>
             </div>
             <div id="askResult" hidden>
-              <p class="ask-result">Ты — моя главная Валентинка! 💙</p>
+              <p class="ask-result">Я тебя тоже люблю! 💙</p>
               <p class="ask-sub">официально подтверждено сердечками</p>
             </div>
           </div>
@@ -903,28 +903,45 @@ h2 em{font-family:var(--serif);font-style:italic;font-weight:600;background:line
     lastDodge = now;
     dodges++;
     var askBtns = $('askBtns'), yesBtn = $('yesBtn'), noBtn = $('noBtn');
-    var labels = ['Нет', 'Точно нет?', 'Подумай ещё…', 'Ну ладно, да?'];
+    var labels = ['Нет', 'Точно нет?', 'Подумай ещё…', 'Ну ладно, взаимно?'];
     noBtn.textContent = labels[Math.min(dodges, labels.length - 1)];
+    noBtn.style.transform = 'none';
     var box = askBtns.getBoundingClientRect();
     var yb = yesBtn.getBoundingClientRect();
     var nb = noBtn.getBoundingClientRect();
     var W = box.width, H = box.height, nw = nb.width, nh = nb.height;
     askBtns.classList.add('dodging');
     var ycx = yb.left - box.left + yb.width / 2, ycy = yb.top - box.top + yb.height / 2;
-    var best = null;
-    var padX = Math.min(12, Math.max(2, (W - nw) / 2)), padY = Math.min(12, Math.max(2, (H - nh) / 2));
-    for (var i = 0; i < 60; i++) {
-      var px = padX + Math.random() * Math.max(1, W - nw - padX * 2);
-      var py = padY + Math.random() * Math.max(1, H - nh - padY * 2);
-      var cx = px + nw / 2, cy = py + nh / 2;
-      var d = Math.sqrt((cx - ycx) * (cx - ycx) + (cy - ycy) * (cy - ycy));
-      var overlap = !(px + nw + 6 < ycx - yb.width / 2 || px > ycx + yb.width / 2 + 6 || py + nh + 6 < ycy - yb.height / 2 || py > ycy + yb.height / 2 + 6);
-      var score = d - (overlap ? 10000 : 0);
-      if (!best || score > best.score) best = { px: px, py: py, score: score };
+    var yL = ycx - yb.width / 2, yR = ycx + yb.width / 2, yT = ycy - yb.height / 2, yB = ycy + yb.height / 2;
+    var ns = Math.max(0.52, 1 - dodges * 0.11);
+    var nang = (Math.random() * 14 - 7);
+    var ca = Math.abs(Math.cos(nang * Math.PI / 180)), sa = Math.abs(Math.sin(nang * Math.PI / 180));
+    var ew = (nw * ca + nh * sa) * ns, eh = (nw * sa + nh * ca) * ns;
+    var cxMin = ew / 2 + 2, cxMax = W - ew / 2 - 2, cyMin = eh / 2 + 2, cyMax = H - eh / 2 - 2;
+    if (cxMax < cxMin) { cxMin = cxMax = W / 2; }
+    if (cyMax < cyMin) { cyMin = cyMax = H / 2; }
+    function addCand(cx, cy) {
+      cands.push({ cx: Math.max(cxMin, Math.min(cxMax, cx)), cy: Math.max(cyMin, Math.min(cyMax, cy)) });
     }
-    noBtn.style.left = best.px.toFixed(1) + 'px';
-    noBtn.style.top = best.py.toFixed(1) + 'px';
-    noBtn.style.transform = 'scale(' + Math.max(0.52, 1 - dodges * 0.11).toFixed(3) + ') rotate(' + (Math.random() * 14 - 7).toFixed(1) + 'deg)';
+    var cands = [];
+    addCand(ycx, yT - 4 - eh / 2); // над «Взаимно»
+    addCand(ycx, yB + 4 + eh / 2); // под «Взаимно»
+    addCand(yL - 4 - ew / 2, ycy); // слева
+    addCand(yR + 4 + ew / 2, ycy); // справа
+    addCand(cxMin, cyMin); addCand(cxMax, cyMin); addCand(cxMin, cyMax); addCand(cxMax, cyMax);
+    for (var i = 0; i < 40; i++) addCand(cxMin + Math.random() * (cxMax - cxMin), cyMin + Math.random() * (cyMax - cyMin));
+    var best = null;
+    for (var k = 0; k < cands.length; k++) {
+      var ccx = cands[k].cx, ccy = cands[k].cy;
+      var bx0 = ccx - ew / 2, bx1 = ccx + ew / 2, by0 = ccy - eh / 2, by1 = ccy + eh / 2;
+      var d = Math.sqrt((ccx - ycx) * (ccx - ycx) + (ccy - ycy) * (ccy - ycy));
+      var overlap = !(bx1 + 4 < yL || bx0 > yR + 4 || by1 + 4 < yT || by0 > yB + 4);
+      var score = d - (overlap ? 10000 : 0);
+      if (!best || score > best.score) best = { cx: ccx, cy: ccy, score: score };
+    }
+    noBtn.style.left = (best.cx - nw / 2).toFixed(1) + 'px';
+    noBtn.style.top = (best.cy - nh / 2).toFixed(1) + 'px';
+    noBtn.style.transform = 'scale(' + ns.toFixed(3) + ') rotate(' + nang.toFixed(1) + 'deg)';
     var ys = Math.min(1.42, 1 + dodges * 0.13);
     yesBtn.style.transform = 'scale(' + ys.toFixed(3) + ')';
     Snd.sfx.tease(dodges);
