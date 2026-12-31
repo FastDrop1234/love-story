@@ -204,6 +204,8 @@ h2 em{font-family:var(--serif);font-style:italic;font-weight:600;background:line
 .paper p{margin:0 0 13px;font-family:var(--serif);font-size:clamp(15.5px,2vw,18px);line-height:1.62;color:#43304a}
 .paper p.lead{padding-right:80px}
 .paper p b{color:#b03458;font-weight:700}
+.letter-photo{margin:16px auto 4px;width:min(228px,64vw);position:relative}
+.letter-photo img{display:block;width:100%;height:auto;aspect-ratio:1/1;transform:rotate(-1.6deg);filter:drop-shadow(0 12px 20px rgba(80,45,20,.28))}
 .hl{background:linear-gradient(transparent 62%,rgba(255,179,199,.55) 62%);padding:0 2px}
 .sign{margin:4px 0 0!important;text-align:right;font-family:var(--serif);font-style:italic;font-size:clamp(18px,2.3vw,22px)!important;color:#b03458!important}
 .ask{margin-top:20px;padding-top:18px;border-top:1.5px dashed rgba(180,140,100,.38);text-align:center}
@@ -410,9 +412,10 @@ h2 em{font-family:var(--serif);font-style:italic;font-weight:600;background:line
         <div class="paper">
           <div class="stamp" aria-hidden="true"><i>♥</i></div>
           <p class="to">Люси,</p>
-          <p class="lead">С Новым годом, любимая! Пусть этот год будет тёплым, как твои объятия, и голубым — как всё самое красивое рядом с тобой.</p>
-          <p>Спасибо, что ты рядом: за <b>волонтёрство на ВДНХ</b>, за <b>шоколадки</b>, за смех над моими шутками и за то, что терпишь, когда я — <b>уебище</b>. С тобой у меня всегда полный <b>гиперзаряд</b>.</p>
-          <p>Даже <b>«Pharaon»</b> — не главный выигрыш этого года. Главный — ты.</p>
+          <p class="lead">С Новым годом, любимая!</p>
+          <figure class="letter-photo" id="letterPhoto">
+            <img id="sticker" src="photos/sticker.webp" width="512" height="512" alt="Мы" decoding="async">
+          </figure>
           <div class="ask" id="ask">
             <p class="ask-q">Я тебя люблю</p>
             <div class="ask-btns" id="askBtns">
@@ -905,11 +908,9 @@ h2 em{font-family:var(--serif);font-style:italic;font-weight:600;background:line
     var askBtns = $('askBtns'), yesBtn = $('yesBtn'), noBtn = $('noBtn');
     var labels = ['Нет', 'Точно нет?', 'Подумай ещё…', 'Ну ладно, взаимно?'];
     noBtn.textContent = labels[Math.min(dodges, labels.length - 1)];
-    noBtn.style.transform = 'none';
     var box = askBtns.getBoundingClientRect();
     var yb = yesBtn.getBoundingClientRect();
-    var nb = noBtn.getBoundingClientRect();
-    var W = box.width, H = box.height, nw = nb.width, nh = nb.height;
+    var W = box.width, H = box.height, nw = noBtn.offsetWidth, nh = noBtn.offsetHeight;
     askBtns.classList.add('dodging');
     var ycx = yb.left - box.left + yb.width / 2, ycy = yb.top - box.top + yb.height / 2;
     var yL = ycx - yb.width / 2, yR = ycx + yb.width / 2, yT = ycy - yb.height / 2, yB = ycy + yb.height / 2;
@@ -1000,6 +1001,8 @@ h2 em{font-family:var(--serif);font-style:italic;font-weight:600;background:line
 
   var photo = $('photo');
   if (photo) photo.addEventListener('error', function () { var pol = $('polaroid'); if (pol) pol.hidden = true; });
+  var sticker = $('sticker');
+  if (sticker) sticker.addEventListener('error', function () { var fig = $('letterPhoto'); if (fig) fig.hidden = true; });
 
   /* ---------- первичная инициализация ---------- */
   updateSlots();
@@ -1016,6 +1019,8 @@ h2 em{font-family:var(--serif);font-style:italic;font-weight:600;background:line
         dodges: dodges, noLabel: $('noBtn').textContent, yesTransform: $('yesBtn').style.transform,
         heartsOnScreen: $('field').children.length, letterVisible: !$('letter').hidden,
         finalVisible: !$('finalCard').hidden, photoLoaded: !!(photo && photo.complete && photo.naturalWidth > 0),
+        stickerLoaded: !!(sticker && sticker.complete && sticker.naturalWidth > 0),
+        letterText: document.querySelector('#letter .paper').innerText.replace(/\s+/g, ' ').trim(),
         reduce: reduce
       };
     }
